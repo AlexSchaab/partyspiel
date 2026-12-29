@@ -18,6 +18,8 @@ const { wellePunkte, zahlAus } = await import('../js/spiele/reden.js');
 const { kippung } = await import('../js/spiele/raten.js');
 const W = await import('../js/inhalt/woerter.js'), B = await import('../js/inhalt/bluff.js'), R = await import('../js/inhalt/reden.js'), U = await import('../js/inhalt/runde.js');
 
+const L = await import('../js/inhalt/lieder.js'), S = await import('../js/stimme.js');
+
 test('jedes Spiel ist vollständig beschrieben', () => {
   assert.equal(new Set(SPIELE.map((s) => s.id)).size, SPIELE.length);
   assert.equal(new Set(SPIELE.map((s) => s.name)).size, SPIELE.length);
@@ -87,5 +89,33 @@ test('Welle, Zahlen und Kippen', () => {
   assert.deepEqual([0, 4, 8, 15, 30].map(wellePunkte), [4, 4, 3, 2, 0]);
   assert.equal(zahlAus('1.234'), 1234); assert.equal(zahlAus('384 400'), 384400); assert.equal(zahlAus('3,5'), 3.5); assert.equal(zahlAus('viele'), null);
   assert.ok(kippung(0, 0) > .9); assert.ok(kippung(180, 0) < -.9); assert.ok(Math.abs(kippung(0, 90)) < .01);
+});
+test('Karaoke: jedes Lied geht auf, Silben passen zu Noten und Takte zu Akkorden', () => {
+  assert.equal(new Set(L.LIEDER.map((l) => l.id)).size, L.LIEDER.length);
+  for (const l of L.LIEDER) {
+    const b = S.baueLied(l), schlaege = b.ende - b.vorspiel;
+    assert.equal(Math.ceil(schlaege / l.takt - 1e-9), b.akkorde.length, `${l.id}: ${schlaege / l.takt} Takte`);
+    assert.ok(Math.abs((schlaege + l.auftakt) % l.takt) < 1e-9, `${l.id}: letzter Takt`);
+    for (const n of b.noten) assert.ok(n.hoehe >= 55 && n.hoehe <= 77, `${l.id}: ${n.hoehe}`);
+    assert.equal(b.zeilen.map((z) => z.silben.map((s) => s.text).join('').trim()).join('|'), l.zeilen.map((z) => z[0].replace(/ ~|~|-/g, '')).join('|'));
+  }
+  assert.ok(L.VIDEOS.every((v) => S.videoAus(`https://youtu.be/${v.yt}`) === v.yt)); assert.equal(new Set(L.VIDEOS.map((v) => v.yt)).size, L.VIDEOS.length);
+});
+const welle = (teile, rate = 48000, n = 2048) => Float32Array.from({ length: n }, (_, i) => teile.reduce((s, [f, a]) => s + a * Math.sin(2 * Math.PI * f * i / rate), 0));
+test('Karaoke: Tonhöhe von Stimmen, aber nicht von der eigenen Begleitung', () => {
+  for (const rate of [44100, 48000]) for (let m = 43; m <= 78; m++) { const f = S.hertz(m), h = S.tonhoehe(welle([[f, .2], [2 * f, .12], [3 * f, .07]], rate), rate); assert.ok(h && Math.abs(S.alsMidi(h) - m) < .3, `${m}: ${h}`); }
+  assert.equal(S.tonhoehe(welle([[1046.5, .2]]), 48000), 0); assert.equal(S.tonhoehe(new Float32Array(2048), 48000), 0);
+  let z = 7; assert.equal(S.tonhoehe(Float32Array.from({ length: 2048 }, () => (z = z * 16807 % 2147483647) / 2147483647 - .5), 48000), 0);
+  const mit = S.tonhoehe(welle([[220, .2], [440, .1], [1046.5, .015]]), 48000); assert.ok(Math.abs(mit - 220) < 4, `${mit}`);
+});
+test('Karaoke: Punkte belohnen die richtigen Töne in jeder Oktave', () => {
+  assert.deepEqual([[72, 60], [59, 60], [61, 72], [48, 60]].map(([a, b]) => S.abstand(a, b)), [0, -1, 1, 0]);
+  const l = L.LIEDER[0], { noten } = S.baueLied(l), sing = (f, spaet = 0) => { const p = []; for (let t = 0; t < noten.at(-1).von + 4; t += .08) { const n = noten.find((x) => t - spaet >= x.von && t - spaet < x.von + x.dauer); p.push([t, n ? f(n.hoehe) : 0]); } return S.bewerte(noten, p, l.tempo); };
+  assert.ok(sing((h) => h).punkte >= 97); assert.ok(sing((h) => h - 12, .4).punkte >= 95); assert.equal(sing(() => 0).punkte, 0);
+  assert.ok(sing((h) => h + 6).punkte <= 20); assert.ok(sing(() => 67).punkte < 50);
+});
+test('Karaoke: nur echte YouTube-Links', () => {
+  for (const x of ['https://www.youtube.com/watch?v=w7x-74AjhsM&t=3', 'youtu.be/w7x-74AjhsM?si=x', 'https://m.youtube.com/shorts/w7x-74AjhsM']) assert.equal(S.videoAus(x), 'w7x-74AjhsM', x);
+  for (const x of ['hallo', 'https://evil.example/watch?v=w7x-74AjhsM', 'https://youtube.com.evil.example/watch?v=w7x-74AjhsM', 'https://youtu.be/"><script>', '']) assert.equal(S.videoAus(x), '', x);
 });
 test('sw.js ist passend gestempelt', () => { execFileSync('node', [fileURLToPath(new URL('../stempel.mjs', import.meta.url)), '--pruefen']); });

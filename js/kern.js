@@ -45,14 +45,14 @@ function audio() {
   return ac;
 }
 addEventListener('pointerdown', audio, { capture: true });
-function note(f, start = 0, dauer = .15, { art = 'triangle', vol = .4, bis } = {}) {
+export function note(f, start = 0, dauer = .15, { art = 'triangle', vol = .4, bis } = {}) {
   if (!laut || !audio()) return;
   const t = ac.currentTime + start, o = ac.createOscillator(), g = ac.createGain();
   o.type = art; o.frequency.setValueAtTime(f, t); if (bis) o.frequency.exponentialRampToValueAtTime(bis, t + dauer);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + dauer);
   o.connect(g).connect(haupt); o.start(t); o.stop(t + dauer + .02);
 }
-function rausch(start = 0, dauer = .1, { vol = .3, filter = 6000, art = 'highpass' } = {}) {
+export function rausch(start = 0, dauer = .1, { vol = .3, filter = 6000, art = 'highpass' } = {}) {
   if (!laut || !audio()) return;
   const t = ac.currentTime + start, b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dauer), ac.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;

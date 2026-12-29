@@ -6,9 +6,10 @@ import { wer, nie, lieber, wahrheit, luecke, welle, weisheit, fakt, schaetzen, k
 import { bombe, drei, blitz, duell, wackel, finger, koffer } from './spiele/action.js';
 import { ecken, experte, janein, auftrag, rang, rap, einig, raetsel, story } from './spiele/runde.js';
 import { tiere, farben, stopp } from './spiele/klein.js';
+import { karaoke } from './spiele/karaoke.js';
 
 export const GRUPPEN = [['raten', 'Raten'], ['malen', 'Zeichnen'], ['bluff', 'Bluffen'], ['reden', 'Quatschen'], ['action', 'Action'], ['klein', 'Für Kleine']];
-export const SPIELE = [stirn, maulwurf, bombe, wer, post, experte, duell, ecken, tabu, spion, nie, auftrag, welle, faelscher, rap, luecke, dorf, pantomime, wahrheit, maler, lippen, frage, drei, raetsel, lieber, blind, deckname, kneipe, janein, fakt, summ, einig, maexchen, schaetzen, story, emoji, gefuehl, rang, luege, blitz, wackel, weisheit, laut, finger, koffer, stopp, tiere, farben];
+export const SPIELE = [karaoke, stirn, maulwurf, bombe, wer, post, experte, duell, ecken, tabu, spion, nie, auftrag, welle, faelscher, rap, luecke, dorf, pantomime, wahrheit, maler, lippen, frage, drei, raetsel, lieber, blind, deckname, kneipe, janein, fakt, summ, einig, maexchen, schaetzen, story, emoji, gefuehl, rang, luege, blitz, wackel, weisheit, laut, finger, koffer, stopp, tiere, farben];
 
 /** Das Alter eines Spiels steigt mit der gewählten Stufe. */
 export const alterVon = (s, opt = {}) => Math.max(s.ab, ...(s.optionen || []).map((o) => o.werte.find((w) => w[0] === opt[o.id])?.[2] || 0));
