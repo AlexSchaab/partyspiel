@@ -1,7 +1,7 @@
 // Stellt einen Spieleabend zusammen: passend zu Alter, Leuten, Laune und Zeit, ohne zwei ähnliche Spiele hintereinander.
 import { mische } from './kern.js';
 export const LAUNEN = [['lachen', 'Lachen'], ['toben', 'Bewegen'], ['reden', 'Reden'], ['tricksen', 'Tricksen'], ['kreativ', 'Kreativ sein']];
-const PASST = { lachen: 'pantomime gefuehl luecke post faelscher summ laut lippen rap wer kneipe experte blind story', toben: 'pantomime stopp farben duell bombe wackel ecken stirn tiere drei blitz', reden: 'wer nie lieber wahrheit welle rang janein tabu raetsel einig luege weisheit fakt', tricksen: 'maulwurf spion dorf frage luege maexchen auftrag faelscher deckname experte raetsel', kreativ: 'maler post faelscher blind story rap luecke gefuehl emoji' };
+const PASST = { lachen: 'pantomime gefuehl luecke post faelscher summ laut lippen rap wer kneipe experte blind story karaoke', toben: 'pantomime stopp farben duell bombe wackel ecken stirn tiere drei blitz', reden: 'wer nie lieber wahrheit welle rang janein tabu raetsel einig luege weisheit fakt', tricksen: 'maulwurf spion dorf frage luege maexchen auftrag faelscher deckname experte raetsel', kreativ: 'maler post faelscher blind story rap luecke gefuehl emoji' };
 export const minuten = (s) => { const z = s.dauer.match(/\d+/g).map(Number); return Math.round((z[0] + z.at(-1)) / 2); };
 export function mixe(spiele, launen, zeit) {
   const punkte = (s) => launen.length ? launen.filter((l) => PASST[l].split(' ').includes(s.id)).length : 1;

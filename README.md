@@ -1,6 +1,6 @@
 # Trubel
 
-48 Partyspiele auf einem Handy: raten, zeichnen, bluffen, quatschen, Action und drei Spiele für Kleine ab 4. Installierbare PWA, offline spielbar, ohne Werbung und ohne Konto. Reines HTML, CSS und JavaScript ohne Build-Schritt und ohne Abhängigkeiten.
+49 Partyspiele auf einem Handy: raten, zeichnen, bluffen, quatschen, Action und drei Spiele für Kleine ab 4. Installierbare PWA, offline spielbar, ohne Werbung und ohne Konto. Reines HTML, CSS und JavaScript ohne Build-Schritt und ohne Abhängigkeiten.
 
 Namen, Texte, Figuren und Töne sind eigene. Die Altersangaben sind eine eigene Empfehlung, keine amtliche FSK-Freigabe.
 
@@ -24,6 +24,7 @@ Die App sucht beim Öffnen, beim Zurückkehren und alle 15 Minuten nach einer ne
 - `js/spiele/`: die Spiele selbst, `js/inhalt/`: Wörter, Fragen und Karten
 - `js/figur.js`: Figuren als fertige 3D-Bilder aus `bilder/`, `js/licht.js`: der bewegte Hintergrund (WebGL), `js/mix.js`: „Abend mixen“
 - `werkstatt/`: rendert die 3D-Bilder neu (`npm install`, dann `node rendern.cjs id`). Die App selbst braucht das nicht.
+- `js/stimme.js`: Tonhöhe aus dem Mikrofon und Punkte für Karaoke. Lieder stehen in `js/inhalt/lieder.js`: Text und Melodie nur, wenn sie gemeinfrei oder selbst geschrieben sind, geschützte Hits nur als YouTube-Video, das sich einbetten lässt.
 - `js/leinwand.js`: Zeichenfläche, `js/kern.js`: Elemente, Speicher, Ton, Konfetti
 - `js/update.js`, `sw.js`, `stempel.mjs`: Offline-Betrieb und Updates
 
