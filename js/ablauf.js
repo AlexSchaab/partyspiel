@@ -91,13 +91,13 @@ export function macheKontext(spiel, opt, spieler, buehne) {
       return c.frage([el('h2.gross', 'Zwischenstand'), el('div.stand', reihe.map(([p, n], i) => el('div.balken', { stil: { '--f': p.farbe, '--t': schrift(p.farbe), '--b': n / max, '--i': i } }, figur(p.figur), el('span', p.name), el('b', String(n)))))], [[knopfText, true, 'haupt']]);
     },
     /** Schluss: Treppchen, dann „Nochmal“ oder zurück. */
-    podium(punkte, { einheit = 'Punkte', kleinste = false } = {}) {
+    podium(punkte, { einheit = 'Punkte', kleinste = false, text = String, klasse = '', knoepfe = danach(opt) } = {}) {
       const reihe = [...punkte].sort((a, b) => kleinste ? a[1] - b[1] : b[1] - a[1]), best = reihe[0][1], vorn = reihe.filter((r) => r[1] === best);
       const titel = vorn.length === reihe.length && reihe.length > 1 ? 'Alle gleich gut!' : vorn.length > 1 ? 'Unentschieden!' : vorn[0][0].name;
       ton.sieg(); licht.stoss(1.6); konfetti(180); c.farbe(vorn[0][0].farbe);
       const platz = (r) => 1 + reihe.filter((x) => kleinste ? x[1] < r[1] : x[1] > r[1]).length;
-      return c.frage([el('p.oben', vorn.length > 1 ? 'Ganz oben' : 'Gewonnen hat'), el('h2.gross', titel), el('div.podest', reihe.slice(0, 3).map((r, i) => el('div', { stil: { '--p': platz(r), '--i': i, '--f': r[0].farbe, '--t': schrift(r[0].farbe) } }, figur({ ...r[0].figur, mund: platz(r) === 1 ? 'offen' : '' }), el('span', r[0].name), el('div', el('b', String(r[1])), el('small', einheit))))),
-        reihe.length > 3 && el('ol.rest', { start: 4 }, reihe.slice(3).map((r) => el('li', el('span', r[0].name), el('b', String(r[1])))))], danach(opt), 'siegerszene');
+      return c.frage([el('p.oben', vorn.length > 1 ? 'Ganz oben' : 'Gewonnen hat'), el('h2.gross', titel), el(`div.podest${klasse && '.' + klasse}`, reihe.slice(0, 3).map((r, i) => el('div', { stil: { '--p': platz(r), '--i': i, '--f': r[0].farbe, '--t': schrift(r[0].farbe) } }, figur({ ...r[0].figur, mund: platz(r) === 1 ? 'offen' : '' }), el('span', r[0].name), el('div', el('b', text(r[1])), el('small', einheit))))),
+        reihe.length > 3 && el('ol.rest', { start: 4 }, reihe.slice(3).map((r) => el('li', el('span', r[0].name), el('b', text(r[1])))))], knoepfe, 'siegerszene');
     },
     /** Schluss ohne Punkte */
     schluss(titel, ...kinder) { ton.sieg(); licht.stoss(1.6); konfetti(150); return c.frage([el('div.mitte', el('div.figgross.huepf', figur({ ...spiel.figur, mund: 'offen' })), el('h2.gross', titel), ...kinder)], danach(opt)); },

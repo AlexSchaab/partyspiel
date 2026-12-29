@@ -430,3 +430,109 @@ input::placeholder{color:rgba(255,255,255,.62);opacity:1}
 /* Quer und niedrig: weniger Luft */
 @media (orientation:landscape) and (max-height:520px){.karussell{--gr:46vh}.szene{padding-top:calc(12px + var(--oben));gap:8px;padding-inline:max(76px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}.figgross{width:26vh}.kopf{position:static;width:100%}.malen>.kopf{position:absolute;width:auto}.malbrett{max-width:none;margin:0;grid-template-columns:calc(100dvh - 104px) 1fr;grid-template-rows:1fr auto;gap:8px 20px}.malbrett .leinwand{grid-row:1/3}.stifte{flex-wrap:wrap;justify-content:flex-start;align-self:end;margin-top:64px}.malbrett .fuss>*{min-height:40px!important}.szene.quer{padding-block:10px}.fuss>*{min-height:48px!important}.szene>.fuss{padding-top:6px}.arena b{font-size:30px}.gross{font-size:clamp(34px,13vh,60px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition:none!important}}
+
+/* Casino Größenwahn */
+.casinotuer{position:relative;overflow:hidden;display:grid;grid-template-columns:92px 1fr auto;align-items:center;gap:8px;width:calc(100% - 28px);max-width:560px;margin:20px 14px 0;padding:8px 16px 8px 8px;border-radius:32px;text-align:left;background:radial-gradient(70% 150% at 12% 50%,rgba(255,174,26,.62),transparent),linear-gradient(100deg,rgba(120,56,0,.7),rgba(70,8,40,.72));box-shadow:inset 0 0 0 1.5px rgba(255,205,90,.6),0 14px 50px -12px rgba(255,160,20,.6);transition:transform .45s var(--feder)}
+.casinotuer:active{transform:scale(.97)}.casinotuer>.fig{width:92px;margin:-6px 0}
+.casinotuer::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,240,190,.32) 50%,transparent 58%);transform:translateX(-100%);animation:glanz 5s 1.5s ease-in-out infinite}
+@keyframes glanz{0%{transform:translateX(-100%)}28%,100%{transform:translateX(100%)}}
+.casinotuer b{display:block;font-size:20px;line-height:1.1;font-weight:800;letter-spacing:-.02em}.casinotuer div>span{display:block;font-size:14.5px;line-height:1.3;margin-top:4px;color:rgba(255,255,255,.86)}
+.casinotuer .alter b{display:inline}.casinotuer i{font-style:normal;font-weight:700;font-size:15px;padding:9px 14px;border-radius:18px;background:#fff;color:var(--ink)}
+.kr{display:inline-flex;align-items:center;gap:5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}.kr .fig{width:1.35em;flex:none}.option .kr{flex:none}
+.gut{color:#7ef0b8}.schlecht{color:#ff93a3}
+.casino .held .oben{font-size:19px;margin-bottom:-4px;color:#ffe07a}.einladung{text-align:center;text-wrap:pretty}
+.startsumme{display:grid;place-items:center;font-size:52px;line-height:1.1;margin:0 0 14px}
+.casino .fehler{margin:6px 0 0}.casino input{margin-top:10px}
+.golden{align-self:center;justify-self:center;padding:10px 18px;border-radius:22px;background:linear-gradient(100deg,#ffd75e,#ff9f1c);color:var(--ink);font-weight:700;text-align:center;max-width:32em;width:auto!important}
+.kasse{min-height:48px;padding:0 16px;border-radius:24px;background:var(--glas2);font-weight:650;font-size:15px;box-shadow:inset 0 0 0 1px var(--kante)}
+.casino .mixkopf h1{font-size:clamp(20px,5.7vw,34px);white-space:nowrap}
+.konten{width:100%;max-width:600px;display:grid;gap:7px}
+.konto{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:10px;padding:5px 16px 5px 7px;border-radius:30px;text-align:left;background:rgba(13,12,24,.62);box-shadow:inset 0 0 0 1px var(--kante);animation:auftauchen .5s var(--raus) backwards;animation-delay:calc(var(--i)*50ms)}
+.konto::before{content:"";position:absolute;inset:0;z-index:-1;width:calc(16% + 84%*var(--b));background:linear-gradient(90deg,color-mix(in srgb,var(--f) 14%,transparent),color-mix(in srgb,var(--f) 58%,transparent));border-radius:inherit}
+.konto>.fig{width:52px}.konto b{display:block;font-size:18px;line-height:1.15;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.konto small{font-size:14px;font-weight:600;color:var(--matt)}.konto small.gut{color:#7ef0b8}.konto small.schlecht{color:#ffa5b2}.konto .kr{font-size:21px}
+.wechsel{justify-self:center;width:auto!important;min-height:44px;padding:0 18px;margin-top:-12px;font-weight:600;font-size:15px;color:var(--matt)}
+.tische{padding:0}.tische .karte .fig{margin-top:8px}.tische .gespielt{opacity:.62}
+.kurzregeln{width:100%;max-width:520px;text-align:left;font-size:16px}.kurzregeln li{padding:9px 0}.szene:has(.kurzregeln) .figgross{width:min(48vw,23vh)}
+
+/* Setzen */
+.szene.setzen{gap:12px}
+.setzer{display:flex;align-items:center;gap:12px;align-self:center;text-align:left;margin-top:-6px}.setzer .fig{width:64px}.setzer .kr .fig{width:1.35em}.setzer b{display:block;font-size:21px;font-weight:800;line-height:1.15;letter-spacing:-.02em}
+.wettfelder{width:100%;max-width:600px;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:auto 0 0}.wettfelder.viele{grid-template-columns:1fr;gap:6px}
+.wettfeld{min-height:64px;padding:8px 18px;border-radius:26px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:700;font-size:18px;line-height:1.15;background:color-mix(in srgb,var(--f) 32%,rgba(16,14,28,.78));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--f) 70%,transparent);transition:transform .4s var(--feder),background .2s,color .2s;animation:auftauchen .5s var(--raus) backwards;animation-delay:calc(var(--i)*40ms)}
+.viele .wettfeld{min-height:50px}.wettfeld b{font-size:20px;font-weight:850}.wettfeld[aria-pressed=true]{background:#fff;color:var(--ink);transform:scale(1.02)}
+.einsatz{width:100%;max-width:600px;display:grid;gap:10px;margin:auto 0 0}.wettfelder+.einsatz{margin-top:6px}
+.regler{display:flex;align-items:center;justify-content:center;gap:16px}.regler .rund{font-size:28px;font-weight:600;line-height:1}
+.betrag{min-width:4.6em;display:grid;place-items:center;font-size:40px}.betrag.alles{color:#ffd75e;animation:zittern .12s linear infinite}
+.stufen{display:flex;gap:6px}.stufen button{flex:1;min-height:58px;border-radius:22px;padding:6px 4px;background:var(--glas2);display:grid;align-content:center;transition:background .2s,color .2s}.stufen small{font-size:13px;font-weight:600;white-space:nowrap}.stufen b{font-size:16px;font-weight:800;letter-spacing:-.02em}.stufen [aria-pressed=true]{background:#fff;color:var(--ink)}
+@keyframes zittern{0%{transform:translate(1px,-1px)}50%{transform:translate(-1.5px,1px)}}
+.zittern{animation:zittern .1s linear infinite}
+.zahltag,.preise{width:100%;max-width:520px;display:grid;gap:6px;margin:auto 0}
+.zahltag li{display:flex;align-items:center;gap:10px;padding:4px 16px 4px 6px;min-height:52px;border-radius:27px;font-weight:700;font-size:18px;background:color-mix(in srgb,var(--f) 24%,rgba(13,12,24,.72));animation:auftauchen .5s var(--raus) backwards;animation-delay:calc(var(--i)*70ms + .25s)}
+.zahltag li>.fig{width:44px;flex:none}.zahltag li>span:not(.fig){flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zahltag b{font-size:20px}
+.szene:has(.zahltag)>.figgross{width:min(40vw,18vh)}
+.emoji{font-size:min(26vw,13vh);line-height:1.15;flex:none}.wackelt{animation:tanz .5s ease-in-out infinite alternate}
+.tipp{padding:12px 18px;border-radius:22px;background:var(--glas2);font-size:17px;text-wrap:balance}
+.topf{display:grid;place-items:center;font-size:44px;color:#ffe07a}
+.fragebild .option{min-height:13vh;font-size:22px;hyphens:manual}.fragebild>.fig{width:min(34vw,16vh);flex:none}.fragebild>.figgross{width:min(44vw,20vh)}.dreier .option:nth-child(3){color:#fff;grid-column:1/-1;min-height:54px;font-size:17px}
+
+/* Live-Gebot */
+.szene.bieten{gap:8px}.gebot{font-size:58px;line-height:1.1;font-weight:850;letter-spacing:-.04em}.hops{animation:hopp .3s var(--feder)}
+.gebotvon{font-size:18px}.balkenzeit{width:100%;max-width:440px;height:12px;border-radius:6px;background:var(--glas2);overflow:hidden;flex:none}.balkenzeit i{display:block;height:100%;background:#fff;transform-origin:0;border-radius:6px}.ruf{font-weight:750;font-size:19px}
+.bieten .emoji{font-size:min(20vw,10vh)}.bieten .option.vorn{background:#fff;color:var(--ink)}.buzzer .option:disabled:not(.gerettet){opacity:.35}
+.buzzer.dicht{grid-template-columns:repeat(3,1fr);gap:7px}.dicht .option{flex-direction:column;gap:0;padding:6px 4px;min-height:84px;text-align:center;font-size:15px;justify-content:center}.dicht .option .fig{width:46px}.dicht .option span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Derby */
+.kommentar{min-height:4.1em;display:grid;place-items:center;font-size:20px;font-weight:700;line-height:1.25;text-wrap:balance;max-width:19em}.neu{animation:hochblenden .4s var(--raus)}
+.rennbahn{width:100%;max-width:680px;display:grid;gap:8px;margin:auto 0;flex:0 1 62vh;grid-auto-rows:1fr;position:relative}
+.spur2{position:relative;border-radius:24px;background:linear-gradient(90deg,color-mix(in srgb,var(--f) 14%,rgba(13,12,24,.7)),color-mix(in srgb,var(--f) 46%,rgba(13,12,24,.7)));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f) 55%,transparent);overflow:hidden;min-height:62px}
+.spur2::after{content:"";position:absolute;right:52px;top:0;bottom:0;width:12px;background:repeating-conic-gradient(#fff 0 25%,#15131f 0 50%) 0 0/12px 12px;opacity:.75}
+.spur2 small{position:absolute;left:16px;top:7px;font-size:14px;font-weight:650;opacity:.85}
+.laeufer{position:absolute;z-index:1;bottom:2px;left:calc(8px + (100% - 64px)*var(--x,0));transition:left 1.05s linear;font-size:min(11vw,44px);line-height:1.1}
+.laeufer i{display:block;font-style:normal;animation:watscheln .34s ease-in-out infinite alternate}
+@keyframes watscheln{from{transform:scaleX(-1) rotate(-9deg)}to{transform:scaleX(-1) rotate(9deg) translateY(-5px)}}
+.rutscht i{animation:schleudern .8s ease-out 1,watscheln .34s .8s ease-in-out infinite alternate}@keyframes schleudern{to{transform:scaleX(-1) rotate(-720deg)}}
+.ersterplatz i{animation:tanz .25s ease-in-out infinite alternate}
+
+/* Blindes Huhn */
+.huhnliste{display:grid;gap:5px;width:100%;max-width:520px}.huhnliste>div{display:grid;grid-template-columns:minmax(0,.7fr) 1.6fr;gap:8px;align-items:center;text-align:left;font-size:15px;line-height:1.15}.huhnliste i{font-style:normal;font-weight:750;overflow:hidden;text-overflow:ellipsis}
+.huhnkarte{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:8px;font-weight:600}.geheim .hinten .huhnkarte b,.huhnkarte b{font-size:18px;font-weight:850;text-align:center;border-radius:10px;padding:5px 0;background:#ffc61a;color:var(--ink)}
+.huhnliste .raus2{opacity:.5}.huhnliste.offen{background:rgba(13,12,24,.6);padding:12px 16px;border-radius:26px}
+
+/* Großmaul, Dicke Kröte */
+.zaehlknopf{flex:1;width:100%;max-width:560px;border-radius:44px;display:grid;place-content:center;justify-items:center;gap:4px;font-size:24px;font-weight:700;background:radial-gradient(90% 80% at 50% 40%,color-mix(in srgb,var(--f) 60%,transparent),rgba(13,12,24,.6));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--f) 70%,#fff 10%);transition:transform .2s}.zaehlknopf:active{transform:scale(.97)}.zaehlknopf .riesig{font-size:150px}.zaehlknopf small{font-size:16px;font-weight:600;color:var(--matt)}
+.szene.pusten{padding-top:calc(16px + var(--oben));overflow:hidden}.faktor{font-size:62px;line-height:1.1;font-weight:900;font-stretch:112%;letter-spacing:-.05em;color:color-mix(in srgb,#ff3b5c calc(var(--dick,0)*100%),#fff)}
+.krotenplatz{flex:1;width:100%;display:grid;place-items:center;min-height:0}
+.kroete{--dick:0;width:min(38vw,19vh);transform:scale(calc(1 + var(--dick)*1.25),calc(1 + var(--dick)*1.05));filter:hue-rotate(calc(var(--dick)*-75deg)) saturate(calc(1 + var(--dick)*.6))}.kroete .fig{animation:zittern calc(.5s - var(--dick)*.4s) linear infinite}
+.kroete.geplatzt{transform:scale(4);opacity:0;transition:.25s ease-out}
+.pusten .wahlliste{margin:0;z-index:2}.option.gerettet{background:#17e594!important;color:var(--ink)}
+
+/* Rad */
+.radplatz{position:relative;width:min(88vw,54vh);aspect-ratio:1;margin:auto}.scheibe{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 10px #15131f,0 0 0 13px #ffd75e,0 0 90px color-mix(in srgb,var(--f) 70%,transparent)}.scheibe svg{width:100%;display:block}
+.zeiger{position:absolute;left:50%;top:-24px;width:38px;height:46px;transform:translateX(-50%);background:#fff;clip-path:polygon(50% 100%,0 0,100% 0);filter:drop-shadow(0 4px 6px #000)}
+
+/* Bruch, Bandit, Strom */
+.beweise{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.beweise>span{display:grid;justify-items:center;animation:landen .8s var(--feder) backwards;animation-delay:calc(var(--i)*.12s)}.beweise .fig{width:54px}.beweise i{font-style:normal;font-size:28px;line-height:1.1}
+.bandit{width:100%;max-width:480px;display:grid;gap:9px;padding:14px;border-radius:38px;background:linear-gradient(160deg,#ffd75e,#ff7f1f);box-shadow:0 20px 80px -10px color-mix(in srgb,var(--f) 70%,transparent)}
+.walze2{height:92px;border-radius:26px;background:linear-gradient(#cfc9de,#fff 32%,#fff 68%,#cfc9de);color:var(--ink);display:grid;place-items:center;padding:6px 16px;font-size:21px;font-weight:750;line-height:1.15;letter-spacing:-.015em;overflow:hidden;text-wrap:balance}.dreht span{animation:walzen .11s linear infinite}.fest span{animation:stempel .4s var(--feder)}
+@keyframes walzen{from{transform:translateY(-34px);opacity:.3}to{transform:translateY(34px);opacity:.3}}
+.auswahl{display:grid;gap:7px;width:100%;max-width:440px}.auswahl li{padding:12px 18px;border-radius:24px;background:var(--glas2);font-weight:650}
+.lager{width:100%;max-width:520px;display:grid;gap:7px}.lager>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:6px 14px;border-radius:26px;background:var(--glas);text-align:left}.lager b{font-size:16px;line-height:1.2;font-weight:650}.lager span>.fig{width:32px;margin-left:-8px}.lager .siegt{background:#fff;color:var(--ink)}
+.haupt.alarm{background:var(--schlecht);color:#fff;min-height:110px;font-size:30px}
+
+/* Hütchen */
+.huetchen{justify-content:flex-start}.huttisch{position:relative;width:100%;max-width:560px;height:min(48vw,34vh);margin:auto}
+.hut{--ms:400ms;position:absolute;bottom:0;width:calc(100%/var(--n));left:calc(100%/var(--n)*var(--x));transition:left var(--ms) cubic-bezier(.45,.05,.55,.95)}.hut.vorne{z-index:2}
+.hut>.fig{width:100%;transition:transform .5s var(--raus);position:relative;z-index:1}.hut:not(.zu)>.fig,.hut.offen>.fig{transform:translateY(-72%)}.drunter{position:absolute;left:18%;bottom:4%;width:64%;transition:opacity .1s .1s}.zu:not(.offen) .drunter{opacity:0}
+.hut.vorne>.fig{transform:translateY(5%) scale(1.06);transition-duration:.12s}
+
+/* Pfandhaus, Kassensturz */
+.wahl.pfand .option{hyphens:manual;display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;border-radius:28px;min-height:84px;font-size:17px;line-height:1.25}.pfand .figgross{width:min(44vw,21vh)}
+.podest.geld>div>div b{font-size:clamp(17px,5.4vw,27px)}.podest.geld small{font-size:14px}
+.preise li{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 16px 8px 8px;border-radius:30px;background:color-mix(in srgb,var(--f) 28%,rgba(13,12,24,.72));animation:auftauchen .6s var(--raus) backwards;animation-delay:calc(var(--i)*.18s)}.preise .fig{width:64px;flex:none}.preise small{display:block;font-size:14px;color:#ffe07a;font-weight:650}.preise b{display:block;font-size:20px;line-height:1.15}.preise div>span{font-size:15px;color:var(--matt)}
+.szene>.gross,.szene>.konten,.szene>.zahltag,.szene>.huhnliste,.setzen>*{flex-shrink:0}
+/* Viele Leute oder kleines Handy: Beim Bieten muss alles ohne Scrollen passen */
+.szene.bieten:has(.dicht){gap:5px;padding-top:calc(16px + var(--oben))}.bieten:has(.dicht) :is(.ruf,.klein,.emoji+h2+p){display:none}.bieten:has(.dicht) .emoji{font-size:44px}.bieten:has(.dicht) .gebot{font-size:42px}.bieten:has(.dicht) h2{font-size:20px;max-width:12em}
+.dicht:has(.option:nth-child(10)){grid-template-columns:repeat(4,1fr);gap:5px}
+.huhnliste:has(>:nth-child(7)){gap:3px}.huhnliste:has(>:nth-child(7))>div{font-size:13px;line-height:1.05}.geheim .hinten:has(.huhnliste){padding:14px}.huhnliste:has(>:nth-child(7)) .huhnkarte b{font-size:15px;padding:2px 0}.huhnliste:has(>:nth-child(7)) .huhnkarte>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.huhnliste i{white-space:nowrap}
+@media (max-height:720px){.szene.setzen{gap:8px;padding-top:calc(20px + var(--oben))}.setzer{margin:0}.viele .wettfeld{min-height:42px;padding-block:4px;font-size:17px}.betrag{font-size:32px}.stufen button{min-height:50px}.szene.bieten{padding-top:calc(16px + var(--oben));gap:6px}.bieten .emoji{font-size:48px}.gebot{font-size:44px}.bieten .buzzer .option{min-height:66px}.bieten .dicht .option{min-height:72px}.kurzregeln li{padding:6px 0}}
+@media (orientation:landscape) and (max-height:520px){.kommentar{min-height:2.6em}.spur2{min-height:44px}.laeufer{font-size:30px}.zaehlknopf .riesig{font-size:70px}.faktor{font-size:40px}.bieten .buzzer,.pusten .buzzer{grid-template-columns:repeat(4,1fr)}.radplatz{width:62vh}.walze2{height:58px}.huttisch{max-width:300px}.kurzregeln{font-size:15px}.szene:has(.kurzregeln) .figgross{width:18vh}}
