@@ -8,7 +8,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 const wurzel = new URL('./', import.meta.url);
 const lies = (f) => readFileSync(new URL(f, wurzel));
 const ordner = (d, endung) => readdirSync(new URL(d, wurzel), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? ordner(`${d}${e.name}/`, endung) : e.name.endsWith(endung) ? [`${d}${e.name}`] : []);
-const dateien = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'fonts/anybody.woff2', ...ordner('icons/', '.png'), ...ordner('js/', '.js')].sort();
+const dateien = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'fonts/mona-sans.woff2', ...ordner('bilder/', '.webp'), ...ordner('icons/', '.png'), ...ordner('js/', '.js')].sort();
 const summe = (inhalt) => createHash('sha256').update(inhalt).digest('hex').slice(0, 16);
 const summen = (vjs) => Object.fromEntries(dateien.map((f) => [f, summe(f === 'js/version.js' ? vjs : lies(f === './' ? 'index.html' : f))]));
 const teile = (sw) => ({ version: +sw.match(/const VERSION = (\d+)/)[1], sums: sw.match(/const SUMS = (.*);/)[1] });

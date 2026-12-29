@@ -1,6 +1,6 @@
 // Zeichenfläche. Striche werden als Punkte von 0 bis 1 gemerkt, damit man sie später abspielen kann.
 import { el, knopf, ton, ruhig } from './kern.js';
-const STIFTE = ['#11103a', '#ff4d3d', '#ff9a2e', '#ffd02e', '#0b8457', '#2a35e8', '#ff9bdc', '#8b5a2b'];
+const STIFTE = ['#0d0b16', '#ff3b5c', '#ff7f1f', '#ffc61a', '#0fae6c', '#3b5bff', '#ff4fb0', '#8b5a2b'];
 const DICKE = [.012, .03, .07];
 
 export function strichMalen(g, s, b, bis = s.p.length) {
@@ -13,10 +13,11 @@ export function strichMalen(g, s, b, bis = s.p.length) {
 }
 export function bildMalen(g, striche, b) { g.fillStyle = '#fff'; g.fillRect(0, 0, b, b); for (const s of striche) strichMalen(g, s, b); }
 
-export function leinwand() {
+/** Mit blind: true bleibt die Fläche leer, gemerkt wird trotzdem alles. */
+export function leinwand({ blind = false } = {}) {
   const c = el('canvas.leinwand', { width: 900, height: 900, 'aria-label': 'Zeichenfläche' }), g = c.getContext('2d');
   let striche = [], farbe = STIFTE[0], dicke = DICKE[0], strich = null, finger = null;
-  const neu = () => bildMalen(g, striche, c.width); neu();
+  const neu = () => { if (blind) g.clearRect(0, 0, c.width, c.height); else bildMalen(g, striche, c.width); }; neu();
   const ort = (e) => { const r = c.getBoundingClientRect(); return [+((e.clientX - r.left) / r.width).toFixed(4), +((e.clientY - r.top) / r.height).toFixed(4)]; };
   c.addEventListener('pointerdown', (e) => { if (finger !== null) return; e.preventDefault(); finger = e.pointerId; c.setPointerCapture(finger); strich = { f: farbe, d: dicke, p: [ort(e)] }; striche.push(strich); neu(); });
   c.addEventListener('pointermove', (e) => { if (e.pointerId !== finger || !strich) return; for (const x of e.getCoalescedEvents?.() ?? [e]) { const p = ort(x), l = strich.p.at(-1); if (Math.hypot(p[0] - l[0], p[1] - l[1]) > .003) strich.p.push(p); } neu(); });
@@ -24,7 +25,8 @@ export function leinwand() {
   const farben = el('div.stifte'), male = () => farben.replaceChildren(...[...STIFTE, '#ffffff'].map((f) => el('button', { type: 'button', 'aria-label': f === '#ffffff' ? 'Radierer' : 'Farbe', 'aria-pressed': String(f === farbe), stil: { '--s': f }, onclick: () => { farbe = f; ton.tipp(); male(); } })),
     ...DICKE.map((d, i) => el('button.dick', { type: 'button', 'aria-label': ['Dünn', 'Mittel', 'Dick'][i], 'aria-pressed': String(d === dicke), stil: { '--g': `${8 + i * 9}px` }, onclick: () => { dicke = d; ton.tipp(); male(); } })));
   male();
-  return { el: el('div.malbrett', c, farben, el('div.fuss.zwei', knopf('Rückgängig', () => { striche.pop(); neu(); }, 'blass'), knopf('Alles weg', () => { striche = []; neu(); }, 'blass'))), leere() { striche = []; neu(); }, get striche() { return striche; } };
+  if (blind) { const punkt = (e) => { if (finger === null) return; const [x, y] = ort(e); g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x * c.width, y * c.height, 16, 0, 7); g.fill(); }; for (const t of ['pointerdown', 'pointermove']) c.addEventListener(t, punkt); for (const t of ['pointerup', 'pointercancel']) c.addEventListener(t, neu); }
+  return { el: el(`div.malbrett${blind ? '.blindflug' : ''}`, c, farben, el('div.fuss.zwei', knopf('Rückgängig', () => { striche.pop(); neu(); }, 'blass'), knopf('Alles weg', () => { striche = []; neu(); }, 'blass'))), leere() { striche = []; neu(); }, get striche() { return striche; } };
 }
 /** Spielt eine Zeichnung ab. */
 export function abspielen(striche, ms = 2200) {

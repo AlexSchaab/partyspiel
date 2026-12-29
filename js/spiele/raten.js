@@ -1,6 +1,7 @@
 import { el, stapel, eins, mische, passe, ton, knopf } from '../kern.js';
 import { reihum, kartenRunde, auswertung, leerePunkte, plus } from '../ablauf.js';
 import { figur } from '../figur.js';
+import { LIPPEN } from '../inhalt/runde.js';
 import { DECKS, PANTOMIME, GERAEUSCHE, LIEDER, TABU, GEFUEHLE, SAETZE, EMOJIS } from '../inhalt/woerter.js';
 
 const RUNDEN = { id: 'runden', name: 'Runden', std: 2, werte: [[1, '1'], [2, '2'], [3, '3'], [5, '5']] };
@@ -31,7 +32,7 @@ function neigung(antwort) {
   return lausche((k) => { if (Math.abs(k) < .42) scharf = true; else if (scharf && Math.abs(k) > .68) { scharf = false; antwort(k < 0); } });
 }
 export const stirn = {
-  id: 'stirn', name: 'Stirnrunzler', kurz: 'Handy an die Stirn, alle geben Tipps', ab: 6, gruppe: 'raten', farbe: '#ffd02e', figur: { form: 'kreis', farbe: '#ff4d3d', mund: 'schief', ding: 'stirn' },
+  id: 'stirn', name: 'Stirnrunzler', kurz: 'Handy an die Stirn, alle geben Tipps', ab: 6, gruppe: 'raten', farbe: '#ffc61a', figur: { ding: 'stirn' },
   spieler: [2, 20], dauer: '10–20', brauch: 'parteien', sensor: sensorErlaubnis,
   regeln: ['Halt das Handy quer an die Stirn. Alle außer dir sehen das Wort.', 'Die anderen erklären, singen oder spielen es vor.', 'Erraten? Nick nach vorn, Bildschirm zum Boden. Zu schwer? Kipp nach hinten, Bildschirm zur Decke.'],
   optionen: [{ id: 'deck', name: 'Thema', std: 'tiere', werte: [...DECKS.map(([id, n, ab]) => [id, n, ab]), ['alles', 'Bunt gemischt', 10]] }, RUNDEN, ZEIT(), { id: 'art', name: 'Steuerung', std: 'kipp', werte: [['kipp', 'Kippen'], ['tipp', 'Nur tippen']] }],
@@ -56,31 +57,37 @@ export const stirn = {
   },
 };
 export const pantomime = {
-  id: 'pantomime', name: 'Ohne Worte', kurz: 'Pantomime gegen die Uhr', ab: 6, gruppe: 'raten', farbe: '#8ad8ff', figur: { form: 'stern', farbe: '#ffffff', mund: 'oh', ding: 'pantomime' }, spieler: [3, 20], dauer: '10–20', brauch: 'parteien',
+  id: 'pantomime', name: 'Ohne Worte', kurz: 'Pantomime gegen die Uhr', ab: 6, gruppe: 'raten', farbe: '#28b4ff', figur: { ding: 'pantomime' }, spieler: [3, 20], dauer: '10–20', brauch: 'parteien',
   regeln: ['Eine Person hält das Handy so, dass nur sie es sieht.', 'Sie spielt den Begriff vor. Reden und Geräusche sind verboten.', 'Erraten? Tippt auf „Erraten“, dann kommt der nächste.'],
   optionen: [{ id: 'stufe', name: 'Schwierigkeit', std: 'mittel', werte: [['leicht', 'Leicht'], ['mittel', 'Mittel', 8], ['schwer', 'Schwer', 12]] }, RUNDEN, ZEIT()],
   start: (c) => wortspiel(c, { zieh: stapel(`panto.${c.opt.stufe}`, PANTOMIME[c.opt.stufe]), ansage: 'Eine Person spielt vor und nimmt das Handy. Kein Wort, kein Ton!' }),
 };
 export const laut = {
-  id: 'laut', name: 'Krachmacher', kurz: 'Geräusche nachmachen, die anderen raten', ab: 6, gruppe: 'raten', farbe: '#ff9a2e', figur: { form: 'sonne', farbe: '#ffd02e', mund: 'offen', ding: 'laut' }, spieler: [3, 20], dauer: '10', brauch: 'parteien',
+  id: 'laut', name: 'Krachmacher', kurz: 'Geräusche nachmachen, die anderen raten', ab: 6, gruppe: 'raten', farbe: '#ff7f1f', figur: { ding: 'laut' }, spieler: [3, 20], dauer: '10', brauch: 'parteien',
   regeln: ['Eine Person sieht, was sie nachmachen soll.', 'Erlaubt ist alles, was Krach macht. Nur keine Wörter und keine Bewegungen.', 'Wie viele schafft ihr, bevor die Zeit um ist?'],
   optionen: [RUNDEN, ZEIT()],
   start: (c) => wortspiel(c, { zieh: stapel('laut', GERAEUSCHE), ansage: 'Eine Person nimmt das Handy und macht nur Geräusche. Hände ruhig halten!' }),
 };
 export const summ = {
-  id: 'summ', name: 'Summ-Summ', kurz: 'Lieder summen, bis es jemand erkennt', ab: 6, gruppe: 'raten', farbe: '#ff9bdc', figur: { form: 'blume', farbe: '#8ad8ff', mund: 'welle', ding: 'summ' }, spieler: [3, 20], dauer: '10', brauch: 'parteien',
+  id: 'summ', name: 'Summ-Summ', kurz: 'Lieder summen, bis es jemand erkennt', ab: 6, gruppe: 'raten', farbe: '#ff4fb0', figur: { ding: 'summ' }, spieler: [3, 20], dauer: '10', brauch: 'parteien',
   regeln: ['Eine Person summt oder pfeift das Lied, das nur sie sieht.', 'Text singen gilt nicht, tanzen schon.', 'Kennt ihr das Lied nicht? Einfach weiter.'],
   optionen: [{ id: 'art', name: 'Lieder', std: 'hits', werte: [['kinder', 'Kinderlieder'], ['hits', 'Hits für alle', 10]] }, RUNDEN, ZEIT()],
   start: (c) => wortspiel(c, { zieh: stapel(`summ.${c.opt.art}`, LIEDER[c.opt.art]), ansage: 'Eine Person nimmt das Handy und summt. Kein Text!' }),
 };
+export const lippen = {
+  id: 'lippen', name: 'Lippenbekenntnis', kurz: 'Sätze lautlos sprechen, Lippen lesen', ab: 8, gruppe: 'raten', farbe: '#ff3b5c', figur: { ding: 'lippen' }, spieler: [3, 20], dauer: '10', brauch: 'parteien',
+  regeln: ['Eine Person sieht einen Satz und spricht ihn, aber völlig ohne Ton.', 'Die anderen lesen von den Lippen ab und rufen, was sie verstehen.', 'Der Sinn muss stimmen, nicht jedes Wort. Flüstern und Hände gelten nicht.'],
+  optionen: [{ id: 'stufe', name: 'Sätze', std: 8, werte: [[8, 'Für alle'], [16, 'Frech', 16]] }, RUNDEN, ZEIT(90)],
+  start: (c) => wortspiel(c, { zieh: stapel(`lippen.${c.opt.stufe}`, c.opt.stufe === 16 ? [...LIPPEN[16], ...LIPPEN[8]] : LIPPEN[8]), zeige: (t) => el('h2.satz', t), ansage: 'Eine Person nimmt das Handy und spricht ohne Ton. Mehrmals wiederholen ist erlaubt.' }),
+};
 export const tabu = {
-  id: 'tabu', name: 'Sag’s bloß nicht', kurz: 'Erklären, ohne die verbotenen Wörter zu sagen', ab: 10, gruppe: 'raten', farbe: '#ff4d3d', figur: { form: 'quadrat', farbe: '#ffffff', mund: 'platt', ding: 'tabu' }, spieler: [4, 20], dauer: '15–25', brauch: 'parteien',
+  id: 'tabu', name: 'Sag’s bloß nicht', kurz: 'Erklären, ohne die verbotenen Wörter zu sagen', ab: 10, gruppe: 'raten', farbe: '#ff3b5c', figur: { ding: 'tabu' }, spieler: [4, 20], dauer: '15–25', brauch: 'parteien',
   regeln: ['Erklär das große Wort. Die vier Wörter darunter sind verboten, Teile davon auch.', 'Jemand vom anderen Team schaut dir über die Schulter.', 'Verbotenes Wort gesagt? Dann „Verboten“ tippen, das Wort zählt nicht.'],
   optionen: [RUNDEN, ZEIT()],
   start: (c) => wortspiel(c, { zieh: stapel('tabu', TABU, (t) => t.wort), text: (t) => t.wort, nein: 'Verboten oder weiter', ansage: 'Eine Person erklärt. Jemand von der Konkurrenz passt auf.', zeige: (t) => [wort(t.wort), el('ul.tabus', t.tabus.map((x, i) => el('li', { stil: { '--i': i } }, x)))] }),
 };
 export const gefuehl = {
-  id: 'gefuehl', name: 'Drama, Baby!', kurz: 'Banale Sätze mit ganz großem Gefühl', ab: 10, gruppe: 'raten', farbe: '#b79bff', figur: { form: 'klee', farbe: '#ff9bdc', mund: 'offen', ding: 'gefuehl' }, spieler: [3, 12], dauer: '10–15', brauch: 'spieler',
+  id: 'gefuehl', name: 'Drama, Baby!', kurz: 'Banale Sätze mit ganz großem Gefühl', ab: 10, gruppe: 'raten', farbe: '#8d4bff', figur: { ding: 'gefuehl' }, spieler: [3, 12], dauer: '10–15', brauch: 'spieler',
   regeln: ['Du bekommst einen langweiligen Satz und eine Stimmung.', 'Sag genau diesen Satz, aber so überzeugend, dass alle die Stimmung erkennen.', 'Die Runde einigt sich auf eine von vier Antworten. Stimmt sie, gibt es für dich zwei Punkte.'],
   optionen: [RUNDEN],
   async start(c) {
@@ -110,7 +117,7 @@ export async function schnellraten(c, { zieh, zeige, loesung, anzahl }) {
   return c.podium(punkte);
 }
 export const emoji = {
-  id: 'emoji', name: 'Bildersalat', kurz: 'Emojis lesen, Film oder Spruch rufen', ab: 8, gruppe: 'raten', farbe: '#2fe0a0', figur: { form: 'sechs', farbe: '#ffd02e', mund: 'oh', ding: 'emoji' }, spieler: [2, 20], dauer: '10', brauch: 'parteien',
+  id: 'emoji', name: 'Bildersalat', kurz: 'Emojis lesen, Film oder Spruch rufen', ab: 8, gruppe: 'raten', farbe: '#17e594', figur: { ding: 'emoji' }, spieler: [2, 20], dauer: '10', brauch: 'parteien',
   regeln: ['Legt das Handy in die Mitte. Es zeigt ein paar Emojis.', 'Dahinter steckt ein Film, ein Märchen, ein Spruch oder ein Wort.', 'Wer es zuerst ruft, bekommt den Punkt.'],
   optionen: [{ id: 'anzahl', name: 'Rätsel', std: 10, werte: [[5, '5'], [10, '10'], [20, '20']] }],
   start: (c) => schnellraten(c, { zieh: stapel('emoji', EMOJIS, (e) => e.text), zeige: (e) => el('div.emojis', e.bild), loesung: (e) => e.text, anzahl: c.opt.anzahl }),

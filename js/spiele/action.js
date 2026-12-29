@@ -11,13 +11,13 @@ async function herz(c, leben, wer, text) {
   return [...leben.values()].filter(Boolean).length > 1;
 }
 export const bombe = {
-  id: 'bombe', name: 'Heiße Bombe', kurz: 'Wort sagen, schnell weitergeben, nicht explodieren', ab: 8, gruppe: 'action', farbe: '#ff4d3d', figur: { form: 'kreis', farbe: '#b79bff', mund: 'oh', ding: 'bombe' }, spieler: [2, 12], dauer: '10', brauch: 'spieler',
+  id: 'bombe', name: 'Heiße Bombe', kurz: 'Wort sagen, schnell weitergeben, nicht explodieren', ab: 8, gruppe: 'action', farbe: '#ff3b5c', figur: { ding: 'bombe' }, spieler: [2, 12], dauer: '10', brauch: 'spieler',
   regeln: ['Die Bombe tickt. Sag ein Wort, das zur Aufgabe passt, und gib das Handy sofort weiter.', 'Kein Wort zweimal. Wer hängt, behält die Bombe.', 'Bei wem sie hochgeht, der verliert ein Leben.'],
   optionen: [{ id: 'art', name: 'Aufgabe', std: 'silbe', werte: [['silbe', 'Wort mit Buchstaben'], ['thema', 'Wort zum Thema']] }, LEBEN],
   async start(c) {
     const leben = new Map(c.spieler.map((s) => [s, c.opt.leben])), silben = stapel('silben', SILBEN), themen = stapel('themen', KATEGORIEN); let faengt = eins(c.spieler);
     while (true) {
-      c.farbe('#ffd02e'); await c.weitergeben(faengt, 'Du fängst an.'); await c.bereit();
+      c.farbe('#ffc61a'); await c.weitergeben(faengt, 'Du fängst an.'); await c.bereit();
       const dauer = 14 + Math.random() * 32, aufgabe = c.opt.art === 'silbe' ? silben() : themen(); c.farbe();
       const kugel = el('div.bombe', figur({ ...bombe.figur })), s = c.szene('mittig tickt', el('p', c.opt.art === 'silbe' ? 'Ein Wort mit' : 'Nenne'), el('h2.gross', c.opt.art === 'silbe' ? `… ${aufgabe.toUpperCase()} …` : aufgabe), kugel, el('p', 'Sagen und weitergeben!'));
       let an = true, rest = dauer; const tick = () => { if (!an) return; ton.tick(rest < dauer * .35); vib(10); kugel.classList.remove('puff'); void kugel.offsetWidth; kugel.classList.add('puff'); s.style.setProperty('--heiss', 1 - rest / dauer); const p = 140 + 800 * (rest / dauer); rest -= p / 1000; if (rest > 0) c.spaeter(p, tick); else los(); }; let los;
@@ -30,7 +30,7 @@ export const bombe = {
   },
 };
 export const drei = {
-  id: 'drei', name: 'Drei in Fünf', kurz: 'Nenne drei Dinge in fünf Sekunden', ab: 8, gruppe: 'action', farbe: '#8ad8ff', figur: { form: 'dreieck', farbe: '#ff4d3d', mund: 'offen', ding: 'drei' }, spieler: [2, 12], dauer: '10', brauch: 'spieler',
+  id: 'drei', name: 'Drei in Fünf', kurz: 'Nenne drei Dinge in fünf Sekunden', ab: 8, gruppe: 'action', farbe: '#28b4ff', figur: { ding: 'drei' }, spieler: [2, 12], dauer: '10', brauch: 'spieler',
   regeln: ['Klingt leicht: Nenne drei Dinge zum Thema.', 'Du hast aber nur fünf Sekunden.', 'Die anderen entscheiden, ob es gilt.'],
   optionen: [{ id: 'stufe', name: 'Themen', std: 12, werte: [[8, 'Für alle'], [12, 'Knifflig', 12], [16, 'Partynacht', 16]] }, { id: 'runden', name: 'Runden', std: 3, werte: [[2, '2'], [3, '3'], [5, '5']] }, { id: 'sek', name: 'Sekunden', std: 5, werte: [[5, '5'], [8, '8']] }],
   async start(c) {
@@ -38,13 +38,13 @@ export const drei = {
     await reihum(c, c.opt.runden, async (s) => {
       c.farbe(s.farbe); await c.frage([el('div.mitte', el('div.figgross.huepf', figur(s.figur)), el('h2.gross', s.name), el('p', 'Jemand anderes liest vor. Bereit?'))], [['Aufdecken', true, 'haupt']]);
       const uhr = c.uhr(c.opt.sek); c.szene('mittig', uhr.el, el('p', `${s.name}, nenne drei`), el('h2.satz', zieh())); await uhr.fertig; ton.schluss();
-      if (await c.waehle([el('h2', `Hat ${s.name} drei geschafft?`)], [['Ja, gilt!', true, '#2fe0a0'], ['Nein', false, '#ff4d3d']], 'duo')) { plus(punkte, s); konfetti(40); } else ton.nein();
+      if (await c.waehle([el('h2', `Hat ${s.name} drei geschafft?`)], [['Ja, gilt!', true, '#17e594'], ['Nein', false, '#ff3b5c']], 'duo')) { plus(punkte, s); konfetti(40); } else ton.nein();
     });
     return c.podium(punkte);
   },
 };
 export const blitz = {
-  id: 'blitz', name: 'Buchstabenblitz', kurz: 'Stadt, Land, Blitz: Wer ruft zuerst?', ab: 8, gruppe: 'action', farbe: '#ffd02e', figur: { form: 'stern', farbe: '#8ad8ff', mund: 'offen', ding: 'blitz' }, spieler: [2, 10], dauer: '10', brauch: 'spieler',
+  id: 'blitz', name: 'Buchstabenblitz', kurz: 'Stadt, Land, Blitz: Wer ruft zuerst?', ab: 8, gruppe: 'action', farbe: '#ffc61a', figur: { ding: 'blitz' }, spieler: [2, 10], dauer: '10', brauch: 'spieler',
   regeln: ['Legt das Handy in die Mitte. Es zeigt ein Thema und dann einen Buchstaben.', 'Wer zuerst ein passendes Wort ruft, tippt auf seinen Namen.', 'Wer zuerst die Punktzahl erreicht, gewinnt.'],
   optionen: [{ id: 'ziel', name: 'Gespielt wird bis', std: 5, werte: [[3, '3'], [5, '5'], [10, '10']] }],
   async start(c) {
@@ -65,12 +65,12 @@ export const blitz = {
 const ARENA = {
   ziehen: ['Tauziehen', 'Tippt so schnell ihr könnt!', (c, h, ok) => { let x = 0; const seil = el('div.seil'); h[0].parentNode.append(seil); h.forEach((n, i) => n.addEventListener('pointerdown', () => { x += i ? -1 : 1; seil.style.setProperty('--x', x / 22); ton.plopp(Math.abs(x) % 8); vib(5); if (Math.abs(x) >= 22) ok(x > 0 ? 0 : 1); })); }],
   reaktion: ['Grün!', 'Wartet, bis alles grün wird. Dann tippen. Zu früh verliert!', (c, h, ok) => { let gruen = false; h.forEach((n, i) => n.addEventListener('pointerdown', () => ok(gruen ? i : 1 - i))); c.spaeter(1800 + Math.random() * 4500, () => { gruen = true; ton.start(); h.forEach((n) => { n.classList.add('gruen'); n.firstChild.textContent = 'JETZT!'; }); }); }],
-  farbe: ['Farbenblind', 'Tippt nur, wenn Wort und Farbe zusammenpassen.', (c, h, ok) => { const F = [['ROT', '#ff4d3d'], ['GELB', '#ffd02e'], ['GRÜN', '#0b8457'], ['BLAU', '#2a35e8']]; let passt = false; h.forEach((n, i) => { n.classList.add('hell'); n.addEventListener('pointerdown', () => ok(passt ? i : 1 - i)); }); let seit = 0; const neu = () => { const a = eins(F); passt = seit > 1 && Math.random() < .35; const b = passt ? a : eins(F.filter((x) => x !== a)); seit++; h.forEach((n) => { n.firstChild.textContent = a[0]; n.firstChild.style.color = b[1]; }); ton.tick(); c.spaeter(passt ? 1500 : 1000, neu); }; neu(); }],
+  farbe: ['Farbenblind', 'Tippt nur, wenn Wort und Farbe zusammenpassen.', (c, h, ok) => { const F = [['ROT', '#ff3b5c'], ['GELB', '#ffc61a'], ['GRÜN', '#0b8457'], ['BLAU', '#2a35e8']]; let passt = false; h.forEach((n, i) => { n.classList.add('hell'); n.addEventListener('pointerdown', () => ok(passt ? i : 1 - i)); }); let seit = 0; const neu = () => { const a = eins(F); passt = seit > 1 && Math.random() < .35; const b = passt ? a : eins(F.filter((x) => x !== a)); seit++; h.forEach((n) => { n.firstChild.textContent = a[0]; n.firstChild.style.color = b[1]; }); ton.tick(); c.spaeter(passt ? 1500 : 1000, neu); }; neu(); }],
   stoppuhr: ['Fünf Sekunden', 'Tippt, wenn ihr glaubt, dass genau fünf Sekunden um sind.', (c, h, ok) => { const t0 = performance.now(), z = [null, null]; const ende = () => { if (z[0] === null || z[1] === null) return; h.forEach((n, i) => { n.firstChild.textContent = `${z[i].toFixed(2).replace('.', ',')} s`; }); c.spaeter(1700, () => ok(Math.abs(z[0] - 5) <= Math.abs(z[1] - 5) ? 0 : 1)); }; h.forEach((n, i) => { n.firstChild.textContent = '…'; n.addEventListener('pointerdown', () => { if (z[i] !== null) return; z[i] = (performance.now() - t0) / 1000; n.firstChild.textContent = 'Getippt'; ton.plopp(i * 3); ende(); }); }); c.spaeter(12000, () => { for (const i of [0, 1]) z[i] ??= 12; ende(); }); }],
   klatsche: ['Fliegenklatsche', 'Erwischt acht Punkte in eurer Hälfte.', (c, h, ok) => { h.forEach((n, i) => { let g = 0; const punkt = () => { const p = el('button.fliege', { type: 'button', 'aria-label': 'Fliege', stil: { left: `${10 + zufall(72)}%`, top: `${14 + zufall(62)}%` } }); p.addEventListener('pointerdown', () => { p.remove(); g++; n.firstChild.textContent = g; ton.plopp(g); vib(10); if (g >= 8) ok(i); else punkt(); }); n.append(p); }; n.firstChild.textContent = '0'; punkt(); }); }],
 };
 export const duell = {
-  id: 'duell', name: 'Kopf an Kopf', kurz: 'Zwei Leute, ein Handy, fünf Blitzduelle', ab: 6, gruppe: 'action', farbe: '#2fe0a0', figur: { form: 'sechs', farbe: '#ff4d3d', mund: 'grins', ding: 'duell' }, spieler: [2, 2], dauer: '5', brauch: 'nichts',
+  id: 'duell', name: 'Kopf an Kopf', kurz: 'Zwei Leute, ein Handy, fünf Blitzduelle', ab: 6, gruppe: 'action', farbe: '#17e594', figur: { ding: 'duell' }, spieler: [2, 2], dauer: '5', brauch: 'nichts',
   regeln: ['Legt das Handy flach zwischen euch. Jeder hat eine Hälfte.', 'Fünf Duelle hintereinander: tippen, warten, zielen, schätzen.', 'Wer öfter gewinnt, darf die nächste Person herausfordern.'],
   async start(c) {
     const seiten = TEAMS.slice(0, 2).map((t) => ({ ...t, name: t.name.replace('Team ', '') })), punkte = leerePunkte(seiten);
@@ -88,7 +88,7 @@ export const duell = {
 
 async function bewegungErlaubnis() { try { await DeviceMotionEvent.requestPermission?.(); } catch { /* dann eben nicht */ } }
 export const wackel = {
-  id: 'wackel', name: 'Wackelalarm', kurz: 'Handy weiterreichen, ohne dass es wackelt', ab: 6, gruppe: 'action', farbe: '#ff9bdc', figur: { form: 'ei', farbe: '#8ad8ff', mund: 'welle', ding: 'wackel' }, spieler: [2, 12], dauer: '5–10', brauch: 'spieler', sensor: bewegungErlaubnis,
+  id: 'wackel', name: 'Wackelalarm', kurz: 'Handy weiterreichen, ohne dass es wackelt', ab: 6, gruppe: 'action', farbe: '#ff4fb0', figur: { ding: 'wackel' }, spieler: [2, 12], dauer: '5–10', brauch: 'spieler', sensor: bewegungErlaubnis,
   regeln: ['Das Handy liegt flach auf der Hand und wandert im Kreis.', 'Es spürt jedes Wackeln und wird mit der Zeit immer empfindlicher.', 'Bei wem der Alarm losgeht, der verliert ein Leben.'],
   optionen: [LEBEN],
   async start(c) {
@@ -100,14 +100,14 @@ export const wackel = {
       if (!sensor) { await c.frage([el('div.mitte', el('h2', 'Kein Bewegungssensor'), el('p', 'Dieses Gerät meldet keine Bewegung. Auf dem iPhone braucht die App dafür deine Erlaubnis: Spiel verlassen, neu starten und „Erlauben“ tippen.'))], [['Zurück', true, 'haupt']]); return 'ende'; }
       await c.bereit(); stoss = 0; const t0 = performance.now(), zeiger = el('i'), s = c.szene('mittig ruhe', el('h2.gross', 'Psst …'), el('div.pegel', zeiger), el('p', 'Weitergeben!'));
       await c.ver((ok) => { const u = setInterval(() => { if (c.pause) return; const grenze = Math.max(1.6, 6.5 - (performance.now() - t0) / 1000 * .11), p = Math.min(1, stoss / grenze); zeiger.style.transform = `scaleX(${p})`; s.style.setProperty('--heiss', p); if (p >= 1) { clearInterval(u); ok(); } }, 50); c.beiEnde(() => clearInterval(u)); });
-      ton.schluss(); ton.knall(); c.farbe('#ff4d3d'); c.szene('mittig knall', el('h2.gross', 'ALARM!')); await c.warte(1200);
+      ton.schluss(); ton.knall(); c.farbe('#ff3b5c'); c.szene('mittig knall', el('h2.gross', 'ALARM!')); await c.warte(1200);
       const wer = await c.waehleSpieler([el('h2', 'Wer hat gewackelt?')], c.spieler.filter((x) => leben.get(x)));
       if (!await herz(c, leben, wer, `${wer.name} hat gewackelt`)) return c.podium(leben, { einheit: 'Leben' });
     }
   },
 };
 export const finger = {
-  id: 'finger', name: 'Fingerorakel', kurz: 'Alle legen einen Finger auf, einer wird erwählt', ab: 4, gruppe: 'action', farbe: '#b79bff', figur: { form: 'blume', farbe: '#ff9a2e', mund: 'psst', ding: 'finger' }, spieler: [2, 5], dauer: '1', brauch: 'nichts',
+  id: 'finger', name: 'Fingerorakel', kurz: 'Alle legen einen Finger auf, einer wird erwählt', ab: 4, gruppe: 'action', farbe: '#8d4bff', figur: { ding: 'finger' }, spieler: [2, 5], dauer: '1', brauch: 'nichts',
   regeln: ['Jeder legt einen Finger auf den Bildschirm und lässt ihn liegen.', 'Nach drei Sekunden Ruhe entscheidet das Orakel.', 'Gut für: Wer fängt an? Wer holt Chips? Wer spielt mit wem?'],
   optionen: [{ id: 'art', name: 'Was soll es entscheiden?', std: 1, werte: [[1, 'Eine Person'], [2, 'Zwei Teams']] }],
   async start(c) {
@@ -128,7 +128,7 @@ export const finger = {
 };
 const DINGE = '🧸 🍌 🎩 🧦 📷 🪥 🥨 🕶️ 🎺 🐟 🩲 🧀 ⚽ 🔑 🌵 📚'.split(' ');
 export const koffer = {
-  id: 'koffer', name: 'Koffer packen', kurz: 'Merken, antippen, eins dazulegen', ab: 6, gruppe: 'action', farbe: '#ff9a2e', figur: { form: 'quadrat', farbe: '#8ad8ff', mund: 'froh', ding: 'koffer' }, spieler: [2, 10], dauer: '10', brauch: 'spieler',
+  id: 'koffer', name: 'Koffer packen', kurz: 'Merken, antippen, eins dazulegen', ab: 6, gruppe: 'action', farbe: '#ff7f1f', figur: { ding: 'koffer' }, spieler: [2, 10], dauer: '10', brauch: 'spieler',
   regeln: ['Tippt alles in der richtigen Reihenfolge an, was schon im Koffer ist.', 'Danach legst du ein neues Teil dazu und gibst das Handy weiter.', 'Vertippt? Dann verlierst du ein Leben.'],
   optionen: [LEBEN],
   async start(c) {

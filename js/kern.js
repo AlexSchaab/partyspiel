@@ -101,7 +101,7 @@ export function sprich(text) {
 }
 
 // ---- Konfetti ----
-export const FARBEN = ['#ff4d3d', '#ffd02e', '#2fe0a0', '#ff9bdc', '#8ad8ff', '#ffffff'];
+export const FARBEN = ['#ff3b5c', '#ffc61a', '#17e594', '#ff4fb0', '#28b4ff', '#ffffff'];
 let teile = [], laeuft = false;
 export function konfetti(n = 120, x = .5, y = .35) {
   if (ruhig) return;
@@ -130,7 +130,7 @@ export function melde(text, ms = 2800) {
 }
 
 /** Zieht die Schrift so breit oder schmal, dass das Wort die Zeile füllt. */
-export function passe(n, { min = 50, max = 150, klein = 14 } = {}) {
+export function passe(n, { min = 75, max = 125, klein = 14 } = {}) {
   const tu = () => {
     if (!n.isConnected) return;
     n.style.fontSize = ''; n.classList.toggle('mehrzeilig', n.textContent.length > 15 && n.textContent.includes(' '));

@@ -1,6 +1,6 @@
 # Trubel
 
-37 Partyspiele auf einem Handy: raten, zeichnen, bluffen, quatschen, Action und drei Spiele für Kleine ab 4. Installierbare PWA, offline spielbar, ohne Werbung und ohne Konto. Reines HTML, CSS und JavaScript ohne Build-Schritt und ohne Abhängigkeiten.
+48 Partyspiele auf einem Handy: raten, zeichnen, bluffen, quatschen, Action und drei Spiele für Kleine ab 4. Installierbare PWA, offline spielbar, ohne Werbung und ohne Konto. Reines HTML, CSS und JavaScript ohne Build-Schritt und ohne Abhängigkeiten.
 
 Namen, Texte, Figuren und Töne sind eigene. Die Altersangaben sind eine eigene Empfehlung, keine amtliche FSK-Freigabe.
 
@@ -22,9 +22,11 @@ Die App sucht beim Öffnen, beim Zurückkehren und alle 15 Minuten nach einer ne
 - `js/spiele.js`: Liste aller Spiele und Altersregeln
 - `js/ablauf.js`: was alle Spiele brauchen: Szenen, Uhr, Weitergeben, geheime Karten, Abstimmung, Treppchen
 - `js/spiele/`: die Spiele selbst, `js/inhalt/`: Wörter, Fragen und Karten
-- `js/figur.js`: die Figuren, `js/leinwand.js`: Zeichenfläche, `js/kern.js`: Elemente, Speicher, Ton, Konfetti
+- `js/figur.js`: Figuren als fertige 3D-Bilder aus `bilder/`, `js/licht.js`: der bewegte Hintergrund (WebGL), `js/mix.js`: „Abend mixen“
+- `werkstatt/`: rendert die 3D-Bilder neu (`npm install`, dann `node rendern.cjs id`). Die App selbst braucht das nicht.
+- `js/leinwand.js`: Zeichenfläche, `js/kern.js`: Elemente, Speicher, Ton, Konfetti
 - `js/update.js`, `sw.js`, `stempel.mjs`: Offline-Betrieb und Updates
 
 Ein neues Spiel ist ein Objekt mit Beschreibung und einer async-Funktion `start(c)`. Sie läuft von oben nach unten durch und wartet mit `await` auf Antworten. Verlässt jemand das Spiel, bricht `c` jedes Warten ab und räumt auf. Danach in `js/spiele.js` eintragen.
 
-Die Schrift Anybody steht unter der SIL Open Font License (`fonts/LICENSE.txt`).
+Die Schrift Mona Sans steht unter der SIL Open Font License (`fonts/LICENSE.txt`).

@@ -1,14 +1,14 @@
-import { el, stapel, mische, ton, knopf, melde } from '../kern.js';
+import { el, stapel, mische, ton, knopf, melde, konfetti } from '../kern.js';
 import { reihum, leerePunkte, plus, auswertung, fuss } from '../ablauf.js';
-import { figur } from '../figur.js';
+import { figur, schrift } from '../figur.js';
 import { leinwand, abspielen, bildMalen } from '../leinwand.js';
 import { ZEICHNEN } from '../inhalt/woerter.js';
 import { KUNST } from '../inhalt/bluff.js';
 
 const gleich = (a, b) => a.toLowerCase().replace(/[^a-zäöüß0-9]/g, '') === b.toLowerCase().replace(/[^a-zäöüß0-9]/g, '');
 /** Zeichnen, bis die Zeit um ist oder jemand „Fertig“ tippt. */
-function zeichne(c, titel, sek) {
-  const brett = leinwand(), uhr = sek ? c.uhr(sek) : null;
+function zeichne(c, titel, sek, art) {
+  const brett = leinwand(art), uhr = sek ? c.uhr(sek) : null;
   return c.ver((ok) => {
     let durch = false; const fertig = (zu) => { if (durch) return; if (!zu && !brett.striche.length) return melde('Mal erst etwas.'); durch = true; uhr?.halt(); ok(brett.striche); };
     c.szene('malen', el('div.kopf', uhr?.el, el('p', titel)), brett.el, el('div.fuss', knopf('Fertig', () => fertig(false), 'haupt')));
@@ -16,7 +16,7 @@ function zeichne(c, titel, sek) {
   });
 }
 export const maler = {
-  id: 'maler', name: 'Schmierfink', kurz: 'Schnell zeichnen, noch schneller raten', ab: 6, gruppe: 'malen', farbe: '#2fe0a0', figur: { form: 'ei', farbe: '#ff9a2e', mund: 'zunge', ding: 'maler' }, spieler: [3, 20], dauer: '15', brauch: 'parteien',
+  id: 'maler', name: 'Schmierfink', kurz: 'Schnell zeichnen, noch schneller raten', ab: 6, gruppe: 'malen', farbe: '#17e594', figur: { ding: 'maler' }, spieler: [3, 20], dauer: '15', brauch: 'parteien',
   regeln: ['Eine Person schaut sich heimlich das Wort an und zeichnet es.', 'Alle anderen im Team rufen, was sie erkennen.', 'Buchstaben und Zahlen sind verboten.'],
   optionen: [{ id: 'stufe', name: 'Schwierigkeit', std: 'mittel', werte: [['leicht', 'Leicht'], ['mittel', 'Mittel', 8], ['schwer', 'Schwer', 12]] }, { id: 'runden', name: 'Runden', std: 2, werte: [[1, '1'], [2, '2'], [3, '3']] }, { id: 'zeit', name: 'Zeit je Zug', std: 90, werte: [[60, '60 s'], [90, '90 s'], [120, '120 s']] }],
   async start(c) {
@@ -41,7 +41,7 @@ export const maler = {
   },
 };
 export const post = {
-  id: 'post', name: 'Kritzelpost', kurz: 'Stille Post, abwechselnd gezeichnet und geschrieben', ab: 8, gruppe: 'malen', farbe: '#8ad8ff', figur: { form: 'quadrat', farbe: '#ffd02e', mund: 'grins', ding: 'post' }, spieler: [3, 12], dauer: '10–20', brauch: 'spieler',
+  id: 'post', name: 'Kritzelpost', kurz: 'Stille Post, abwechselnd gezeichnet und geschrieben', ab: 8, gruppe: 'malen', farbe: '#28b4ff', figur: { ding: 'post' }, spieler: [3, 12], dauer: '10–20', brauch: 'spieler',
   regeln: ['Die erste Person schreibt einen verrückten Satz.', 'Die nächste zeichnet ihn, die übernächste beschreibt nur das Bild. Und so weiter.', 'Am Ende schaut ihr zusammen, was daraus geworden ist.'],
   optionen: [{ id: 'zeit', name: 'Zeit zum Zeichnen', std: 60, werte: [[45, '45 s'], [60, '60 s'], [90, '90 s'], [0, 'Ohne Uhr']] }],
   async start(c) {
@@ -66,11 +66,11 @@ export const post = {
 /** Die ganze Kette als ein langes Bild */
 async function teile(kette) {
   const b = 700, hoehen = kette.map((k) => k.text ? 190 : b + 60), c = document.createElement('canvas'); c.width = b; c.height = hoehen.reduce((a, x) => a + x, 90);
-  const g = c.getContext('2d'); g.fillStyle = '#2a35e8'; g.fillRect(0, 0, b, c.height); g.fillStyle = '#fff'; g.font = '900 44px Anybody, sans-serif'; g.fillText('Kritzelpost', 30, 62);
+  const g = c.getContext('2d'); g.fillStyle = '#0d0b16'; g.fillRect(0, 0, b, c.height); g.fillStyle = '#fff'; g.font = '900 44px "Mona Sans", sans-serif'; g.fillText('Kritzelpost', 30, 62);
   let y = 90;
   kette.forEach((k, i) => {
-    g.fillStyle = k.s.farbe; g.fillRect(0, y, b, hoehen[i]); g.fillStyle = '#11103a'; g.font = '700 24px Anybody, sans-serif'; if (['#0b8457', '#b8154f', '#0e7f8c'].includes(k.s.farbe)) g.fillStyle = '#fff'; g.fillText(k.s.name, 30, y + 40);
-    if (k.text) { g.font = '800 34px Anybody, sans-serif'; let zeile = '', zy = y + 92; for (const w of k.text.split(' ')) { if (g.measureText(`${zeile} ${w}`).width > b - 60 && zeile) { g.fillText(zeile, 30, zy); zeile = w; zy += 42; } else zeile = zeile ? `${zeile} ${w}` : w; } g.fillText(zeile, 30, zy); }
+    g.fillStyle = k.s.farbe; g.fillRect(0, y, b, hoehen[i]); g.fillStyle = schrift(k.s.farbe); g.font = '700 24px "Mona Sans", sans-serif'; g.fillText(k.s.name, 30, y + 40);
+    if (k.text) { g.font = '800 34px "Mona Sans", sans-serif'; let zeile = '', zy = y + 92; for (const w of k.text.split(' ')) { if (g.measureText(`${zeile} ${w}`).width > b - 60 && zeile) { g.fillText(zeile, 30, zy); zeile = w; zy += 42; } else zeile = zeile ? `${zeile} ${w}` : w; } g.fillText(zeile, 30, zy); }
     else { g.save(); g.translate(0, y + 60); g.beginPath(); g.rect(0, 0, b, b); g.clip(); bildMalen(g, k.striche, b); g.restore(); }
     y += hoehen[i];
   });
@@ -79,7 +79,7 @@ async function teile(kette) {
   const a = el('a', { href: URL.createObjectURL(blob), download: 'kritzelpost.png' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 export const faelscher = {
-  id: 'faelscher', name: 'Kunstfälscher', kurz: 'Absurdes zeichnen, falsche Titel erfinden', ab: 10, gruppe: 'malen', farbe: '#ff9bdc', figur: { form: 'blume', farbe: '#2fe0a0', mund: 'grins', ding: 'faelscher' }, spieler: [3, 10], dauer: '20–30', brauch: 'spieler',
+  id: 'faelscher', name: 'Kunstfälscher', kurz: 'Absurdes zeichnen, falsche Titel erfinden', ab: 10, gruppe: 'malen', farbe: '#ff4fb0', figur: { ding: 'faelscher' }, spieler: [3, 10], dauer: '20–30', brauch: 'spieler',
   regeln: ['Eine Person zeichnet einen absurden Titel, den nur sie kennt.', 'Alle anderen erfinden dazu einen falschen Titel, der echt klingt.', 'Dann rät jeder das Original. Punkte gibt es fürs Finden und fürs Hereinlegen.'],
   optionen: [{ id: 'runden', name: 'Runden', std: 1, werte: [[1, '1'], [2, '2']] }, { id: 'zeit', name: 'Zeit zum Zeichnen', std: 90, werte: [[60, '60 s'], [90, '90 s'], [0, 'Ohne Uhr']] }],
   async start(c) {
@@ -103,6 +103,25 @@ export const faelscher = {
         if (t.von) { plus(punkte, t.von, t.wer.length); ton.nein(); await c.frage([el('div.mitte', el('div.figgross.huepf', figur({ ...t.von.figur, mund: 'grins' })), el('h2.gross', 'Gefälscht!'), el('p', `${t.von.name} hat euch hereingelegt: +${t.wer.length}`))]); }
         else { for (const s of t.wer) { plus(punkte, s, 2); plus(punkte, maler); } ton.sieg(); await c.frage([el('div.mitte', el('div.figgross.huepf', figur(maler.figur)), el('h2.gross', 'Das Original!'), el('p', t.wer.length ? `+2 für ${t.wer.map((s) => s.name).join(', ')} und +${t.wer.length} für ${maler.name}` : `Niemand hat ${maler.name} verstanden.`))]); }
       }
+      if (!letzter) await c.zwischenstand(punkte);
+    });
+    return c.podium(punkte);
+  },
+};
+export const blind = {
+  id: 'blind', name: 'Blindflug', kurz: 'Zeichnen, ohne den eigenen Strich zu sehen', ab: 6, gruppe: 'malen', farbe: '#28b4ff', figur: { ding: 'blind' }, spieler: [3, 12], dauer: '10–15', brauch: 'spieler',
+  regeln: ['Du zeichnest ein Wort, aber deine Striche bleiben unsichtbar. Nur ein Lichtpunkt zeigt, wo dein Finger ist.', 'Danach spielt die App ab, was du da angerichtet hast.', 'Alle raten durcheinander. Wer es zuerst ruft, bekommt einen Punkt, und du auch.'],
+  optionen: [{ id: 'stufe', name: 'Schwierigkeit', std: 'leicht', werte: [['leicht', 'Leicht'], ['mittel', 'Mittel', 8]] }, { id: 'runden', name: 'Runden', std: 2, werte: [[1, '1'], [2, '2'], [3, '3']] }, { id: 'zeit', name: 'Zeit zum Zeichnen', std: 45, werte: [[30, '30 s'], [45, '45 s'], [0, 'Ohne Uhr']] }],
+  async start(c) {
+    const zieh = stapel(`malen.${c.opt.stufe}`, ZEICHNEN[c.opt.stufe]), punkte = leerePunkte(c.spieler);
+    await reihum(c, c.opt.runden, async (s, r, letzter) => {
+      const wort = zieh(); await c.geheim(s, [el('small', 'Zeichne blind'), el('b.gross', wort)], { fertig: 'Los' }); c.farbe(s.farbe);
+      const bild = await zeichne(c, wort, c.opt.zeit, { blind: true });
+      if (!bild.length) { await c.frage([el('div.mitte', el('h2.gross', 'Nichts da!'), el('p', 'Die Zeit war um, bevor ein Strich zu sehen war.'))]); return; }
+      await c.frage([el('div.mitte', el('div.figgross.huepf', figur({ ...s.figur, mund: 'offen' })), el('h2.gross', 'Augen auf!'), el('p', `So sieht das Werk von ${s.name} aus. Wer erkennt es zuerst?`))], [['Zeigen', true, 'haupt']]);
+      await c.frage([el('p.oben', 'Was soll das sein?'), abspielen(bild, 2600)], [['Auflösen', true, 'haupt']]);
+      const wer = await c.waehle([el('p.oben', 'Es war'), el('h2.loesung', wort), el('p', 'Wer hat es zuerst gerufen?')], [...c.spieler.filter((x) => x !== s).map((x) => [[figur(x.figur), el('span', x.name)], x, x.farbe]), ['Niemand', null]], 'leute');
+      if (wer) { plus(punkte, wer); plus(punkte, s); ton.ja(); konfetti(60); } else ton.nein();
       if (!letzter) await c.zwischenstand(punkte);
     });
     return c.podium(punkte);
