@@ -5,6 +5,11 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overscroll-behavior:none}
+/* iPhone: Eine hochkant gestartete App ist um die Höhe der Statusleiste zu kurz, unten bleibt ein Balken (WebKit-Fehler 254868, 301994).
+   Mit 100vh an der Wurzel zieht iOS sie auf die volle Höhe. Bleibt der Balken trotzdem, trägt er die Farbe des Lichts und .kurz spart den doppelten Abstand. */
+html{background:color-mix(in srgb,var(--licht) 42%,var(--nacht))}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+.kurz{--unten:0px}
 body{background:var(--nacht);color:#fff;font:500 17px/1.42 "Mona Sans",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 60% at 20% 0,color-mix(in srgb,var(--licht) 55%,transparent),transparent 70%),radial-gradient(110% 50% at 90% 100%,color-mix(in srgb,var(--licht) 40%,transparent),transparent 70%)}
 #lichtbild{position:fixed;inset:0;width:100%;height:100%;view-transition-name:licht}

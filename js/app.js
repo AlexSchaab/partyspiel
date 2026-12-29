@@ -222,10 +222,10 @@ function einstellungen() {
   ton.tipp();
   const tonk = knopf('', () => { ton.schalte(); male(); }), male = () => { tonk.textContent = ton.an ? 'Ton ist an' : 'Ton ist aus'; tonk.setAttribute('aria-pressed', ton.an); }; male();
   const such = knopf('Nach neuer Version suchen', async () => { such.disabled = true; such.textContent = 'Suche läuft …'; const r = await updates.suche(); such.textContent = { neu: 'Neue Version wird geladen', aktuell: 'Ihr habt die neueste Version', offline: 'Gerade kein Internet', ohne: 'Hier nicht möglich' }[r]; });
-  dialog('Einstellungen', [tonk, such, installHilfe(), el('p.klein', `Version ${VERSION}. Trubel sucht beim Öffnen und alle 15 Minuten von selbst nach Neuem und lädt es automatisch.`), el('p.klein', 'Die Altersangaben sind unsere eigene Empfehlung, keine amtliche FSK-Freigabe. Namen und Zeichnungen bleiben auf diesem Gerät.')], [['Schließen', null, 'haupt']]);
+  dialog('Einstellungen', [tonk, such, installHilfe(), el('p.klein', `Version ${VERSION}, Anzeige ${innerWidth} × ${innerHeight} von ${screen.height}. Trubel sucht beim Öffnen und alle 15 Minuten von selbst nach Neuem und lädt es automatisch.`), el('p.klein', 'Die Altersangaben sind unsere eigene Empfehlung, keine amtliche FSK-Freigabe. Namen und Zeichnungen bleiben auf diesem Gerät.')], [['Schließen', null, 'haupt']]);
 }
 function installHilfe() {
-  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) return null;
+  if (alsApp()) return null;
   if (installieren) return knopf('App installieren', async () => { const p = installieren; installieren = null; await p.prompt(); });
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   return el('p', apple ? 'Als App installieren: in Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“.' : 'Als App installieren: im Menü des Browsers „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.');
@@ -240,6 +240,11 @@ addEventListener('popstate', (e) => {
   history.pushState({}, '');
   if (sicht === 'los') { sicht = 'start'; blatt.replaceChildren(); } else if (blatt.firstChild) blatt.zu?.(); else if (sicht === 'laeuft') verlassen(); else if (sicht === 'mix') start(); else if (spiel) mix && mix.liste[mix.i] === spiel ? oeffneMix() : start('zurueck', spiel.id);
 });
+
+// ---- iPhone: Ist die installierte App kürzer als der Bildschirm? ----
+const alsApp = () => !!navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+const messe = () => document.documentElement.classList.toggle('kurz', !!navigator.standalone && innerHeight > innerWidth && screen.height - innerHeight >= 20);
+messe(); for (const t of ['resize', 'pageshow']) addEventListener(t, messe);
 
 // ---- Los ----
 starteLicht(document.getElementById('lichtbild'));
