@@ -1,0 +1,1 @@
+{ "name": "trubel-werkstatt", "private": true, "description": "Rendert die 3D-Bilder in ../bilder. Wird nicht ausgeliefert.", "dependencies": { "three": "^0.180.0" } }
