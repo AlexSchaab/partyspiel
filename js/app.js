@@ -7,6 +7,7 @@ import { licht, starteLicht } from './licht.js';
 import { mixe, minuten, LAUNEN } from './mix.js';
 import { VERSION, NEU } from './version.js';
 import { wacheUpdates } from './update.js';
+import { baueCasino, lage, laeuft as casinoLaeuft, AB as CASINO_AB } from './casino/saal.js';
 
 const app = document.getElementById('app'), blatt = document.getElementById('blatt');
 const ALTER = [0, 4, 6, 8, 10, 12, 16, 18];
@@ -64,12 +65,13 @@ function baueStart(id) {
     anzahl.textContent = `${liste.length} ${liste.length === 1 ? 'Spiel' : 'Spiele'}`;
   };
   const reihe = (liste, wert, setze, klasse) => { const r = el(`div.${klasse}`); const mal = () => r.replaceChildren(...liste.map(([w, t]) => el('button', { type: 'button', 'aria-pressed': String(w === wert()), onclick: () => { setze(w); ton.plopp(liste.findIndex((x) => x[0] === w)); const links = r.scrollLeft; mal(); r.scrollLeft = links; fuelle(); } }, t))); mal(); return r; };
+  const haus = el('div'), malHaus = () => haus.replaceChildren(!alter || alter >= CASINO_AB ? el('button.casinotuer', { type: 'button', onclick: () => { ton.muenzen(6); oeffneCasino(); } }, figur({ ding: 'casino' }), el('div', el('b', 'Casino Größenwahn'), el('span', lage(leute))), casinoLaeuft() ? el('i', 'Weiter') : plakette(CASINO_AB)) : ''); malHaus();
   const seite = el('div.heim',
     el('header', el('h1.schriftzug', 'Trubel'),
       el('button.leuteknopf', { type: 'button', onclick: () => { ton.tipp(); mitspieler(); } }, el('span.stapelchen', alsSpieler().slice(0, 3).map((s) => figur(s.figur))), leute.length ? `${leute.length} dabei` : 'Wer spielt mit?'),
       el('button.rund', { type: 'button', 'aria-label': 'Einstellungen', onclick: einstellungen, html: '<svg viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/></svg>' })),
-    oben,
-    el('div.filter', el('h2', 'Wie alt ist die jüngste Person?'), reihe(ALTER.map((a) => [a, a ? `${a}` : 'Egal']), () => alter, (w) => { alter = w; speicher.setze('alter', w); vorn(); }, 'alterwahl')),
+    oben, haus,
+    el('div.filter', el('h2', 'Wie alt ist die jüngste Person?'), reihe(ALTER.map((a) => [a, a ? `${a}` : 'Egal']), () => alter, (w) => { alter = w; speicher.setze('alter', w); vorn(); malHaus(); }, 'alterwahl')),
     el('div.leiste', reihe([['alle', 'Alle'], ...GRUPPEN], () => gruppe, (w) => { gruppe = w; }, 'gruppen')),
     anzahl, gitter);
   vorn(); fuelle();
@@ -100,7 +102,13 @@ async function ueberrasch() {
   blatt.replaceChildren(); oeffne(s);
 }
 
-// ---- Spielseite ----
+// ---- Casino ----
+const casinoApp = { leute: () => alsSpieler(), alter: () => alter, mitspieler: (f) => mitspieler(f), dialog: (...a) => dialog(...a), zurueck: () => start(), spiele: (s) => spiele(s, {}), neu: () => { const y = app.scrollTop; app.replaceChildren(baueCasino(casinoApp)); app.scrollTop = casinoLaeuft() ? 0 : y; } };
+function oeffneCasino(art = 'vor') {
+  if (sicht === 'start') scroll = app.scrollTop;
+  flieg(null); wechsel(() => { sicht = 'casino'; spiel = null; mix = null; app.replaceChildren(baueCasino(casinoApp)); app.className = 'detail'; app.scrollTop = 0; }, art);
+}
+
 // ---- Abend mixen ----
 const ZEITEN = [[30, '30 min'], [60, '1 Stunde'], [90, '1,5 Stunden'], [150, 'Open End']];
 const mixbar = () => SPIELE.filter((s) => passtZuAlter(s, alter) && s.id !== 'finger' && (s.gruppe !== 'klein' || (alter && alter <= 6)) && (leute.length ? leute.length >= s.spieler[0] && leute.length <= s.spieler[1] : s.brauch !== 'spieler'));
@@ -188,11 +196,11 @@ async function spiele(s, opt) {
   if (imMix) { laufend = null; wachBleiben(false); mix.i++; if (naechstes) return oeffne(mix.liste[mix.i]); konfetti(160); melde('Das war euer Mix. Schönen Abend noch!', 4000); }
   schliesse(s);
 }
-function schliesse(s) { laufend = null; wachBleiben(false); blatt.replaceChildren(); if (mix && mix.liste[mix.i] === s) oeffneMix(); else start('zurueck', s.id); }
+function schliesse(s) { laufend = null; wachBleiben(false); blatt.replaceChildren(); if (s.casino) return oeffneCasino('zurueck'); if (mix && mix.liste[mix.i] === s) oeffneMix(); else start('zurueck', s.id); }
 function verlassen() {
   if (!laufend || blatt.firstChild) return;
   const c = laufend; c.pause = true;
-  dialog('Spiel verlassen?', [el('p', c.spiel.merkt ? 'Eure Aufträge bleiben gespeichert.' : 'Der Spielstand dieser Runde ist dann weg.')], [['Weiterspielen', () => { c.pause = false; }, 'haupt'], ['Verlassen', () => { c.beende(); schliesse(c.spiel); }, 'blass']], () => { c.pause = false; });
+  dialog('Spiel verlassen?', [el('p', c.spiel.raustext || (c.spiel.merkt ? 'Eure Aufträge bleiben gespeichert.' : 'Der Spielstand dieser Runde ist dann weg.'))], [['Weiterspielen', () => { c.pause = false; }, 'haupt'], ['Verlassen', () => { c.beende(); schliesse(c.spiel); }, 'blass']], () => { c.pause = false; });
 }
 
 // ---- Dialoge ----
@@ -238,7 +246,7 @@ addEventListener('popstate', (e) => {
   if (!e.state?.boden) return;
   if (sicht === 'start' && !blatt.firstChild) return history.back();
   history.pushState({}, '');
-  if (sicht === 'los') { sicht = 'start'; blatt.replaceChildren(); } else if (blatt.firstChild) blatt.zu?.(); else if (sicht === 'laeuft') verlassen(); else if (sicht === 'mix') start(); else if (spiel) mix && mix.liste[mix.i] === spiel ? oeffneMix() : start('zurueck', spiel.id);
+  if (sicht === 'los') { sicht = 'start'; blatt.replaceChildren(); } else if (blatt.firstChild) blatt.zu?.(); else if (sicht === 'laeuft') verlassen(); else if (sicht === 'mix' || sicht === 'casino') start(); else if (spiel) mix && mix.liste[mix.i] === spiel ? oeffneMix() : start('zurueck', spiel.id);
 });
 
 // ---- iPhone: Ist die installierte App kürzer als der Bildschirm? ----

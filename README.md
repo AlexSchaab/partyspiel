@@ -1,6 +1,6 @@
 # Trubel
 
-49 Partyspiele auf einem Handy: raten, zeichnen, bluffen, quatschen, Action und drei Spiele für Kleine ab 4. Installierbare PWA, offline spielbar, ohne Werbung und ohne Konto. Reines HTML, CSS und JavaScript ohne Build-Schritt und ohne Abhängigkeiten.
+49 Partyspiele auf einem Handy: raten, zeichnen, bluffen, quatschen, Action und drei Spiele für Kleine ab 4. Dazu das Casino Größenwahn mit 12 Zockertischen und Spielgeld. Installierbare PWA, offline spielbar, ohne Werbung und ohne Konto. Reines HTML, CSS und JavaScript ohne Build-Schritt und ohne Abhängigkeiten.
 
 Namen, Texte, Figuren und Töne sind eigene. Die Altersangaben sind eine eigene Empfehlung, keine amtliche FSK-Freigabe.
 
@@ -22,6 +22,7 @@ Die App sucht beim Öffnen, beim Zurückkehren und alle 15 Minuten nach einer ne
 - `js/spiele.js`: Liste aller Spiele und Altersregeln
 - `js/ablauf.js`: was alle Spiele brauchen: Szenen, Uhr, Weitergeben, geheime Karten, Abstimmung, Treppchen
 - `js/spiele/`: die Spiele selbst, `js/inhalt/`: Wörter, Fragen und Karten
+- `js/casino/`: Casino Größenwahn. `saal.js` führt durch den Abend (Startguthaben, Konten, Pfandhaus, Zwischenfälle, Kassensturz), `bank.js` rechnet, `kasse.js` hat Einsätze, Live-Gebote und Auszahlung, `tische1.js` und `tische2.js` sind die Spiele. Ein Tisch ist `start(c, k)`: `c` wie bei allen Spielen, `k` ist die Kasse. Gebucht wird erst nach dem Tisch, wer vorher rausgeht, verändert nichts.
 - `js/figur.js`: Figuren als fertige 3D-Bilder aus `bilder/`, `js/licht.js`: der bewegte Hintergrund (WebGL), `js/mix.js`: „Abend mixen“
 - `werkstatt/`: rendert die 3D-Bilder neu (`npm install`, dann `node rendern.cjs id`). Die App selbst braucht das nicht.
 - `js/stimme.js`: Tonhöhe aus dem Mikrofon und Punkte für Karaoke. Lieder stehen in `js/inhalt/lieder.js`: Text und Melodie nur, wenn sie gemeinfrei oder selbst geschrieben sind, geschützte Hits nur als YouTube-Video, das sich einbetten lässt.

@@ -73,6 +73,9 @@ export const ton = {
   schluss() { note(440, 0, .5, { art: 'sawtooth', vol: .3 }); note(445, 0, .5, { art: 'sawtooth', vol: .3 }); vib([200, 60, 200]); },
   knall() { rausch(0, 1, { vol: 1, filter: 700, art: 'lowpass' }); note(120, 0, .7, { art: 'sine', vol: .9, bis: 30 }); vib([300, 50, 300]); },
   sieg() { [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => note(f, [0, .1, .2, .32, .48, .64, .74, .86][i], i === 7 ? .6 : .14)); vib([40, 60, 40, 60, 120]); },
+  muenzen(n = 5) { for (let i = 0; i < n; i++) { const t = i * .055 + Math.random() * .02, f = 1900 + Math.random() * 1300; note(f, t, .09, { art: 'sine', vol: .16 }); note(f * 1.5, t + .02, .14, { art: 'sine', vol: .09 }); } vib(12); },
+  hammer() { for (const t of [0, .16]) { rausch(t, .09, { vol: .7, filter: 900, art: 'lowpass' }); note(190, t, .1, { art: 'square', vol: .2, bis: 90 }); } },
+  quak() { note(170, 0, .13, { art: 'sawtooth', vol: .28, bis: 330 }); note(150, .16, .2, { art: 'sawtooth', vol: .28, bis: 95 }); },
   trommel(s = 1) { for (let t = 0; t < s; t += .05) rausch(t, .05, { vol: .1 + .2 * t / s, filter: 1500, art: 'bandpass' }); },
 };
 
