@@ -2,7 +2,8 @@ import { el, stapel, eins, mische, passe, ton, knopf } from '../kern.js';
 import { reihum, kartenRunde, auswertung, leerePunkte, plus } from '../ablauf.js';
 import { figur } from '../figur.js';
 import { LIPPEN } from '../inhalt/runde.js';
-import { DECKS, PANTOMIME, GERAEUSCHE, LIEDER, TABU, GEFUEHLE, SAETZE, EMOJIS } from '../inhalt/woerter.js';
+import { PANTOMIME, GERAEUSCHE, LIEDER, TABU, GEFUEHLE, SAETZE, EMOJIS } from '../inhalt/woerter.js';
+import { DECKS } from '../inhalt/stirn.js';
 
 const RUNDEN = { id: 'runden', name: 'Runden', std: 2, werte: [[1, '1'], [2, '2'], [3, '3'], [5, '5']] };
 const ZEIT = (std = 60) => ({ id: 'zeit', name: 'Zeit je Zug', std, werte: [[30, '30 s'], [60, '60 s'], [90, '90 s']] });
@@ -35,14 +36,15 @@ export const stirn = {
   id: 'stirn', name: 'Stirnrunzler', kurz: 'Handy an die Stirn, alle geben Tipps', ab: 6, gruppe: 'raten', farbe: '#ffc61a', figur: { ding: 'stirn' },
   spieler: [2, 20], dauer: '10–20', brauch: 'parteien', sensor: sensorErlaubnis,
   regeln: ['Halt das Handy quer an die Stirn. Alle außer dir sehen das Wort.', 'Die anderen erklären, singen oder spielen es vor.', 'Erraten? Nick nach vorn, Bildschirm zum Boden. Zu schwer? Kipp nach hinten, Bildschirm zur Decke.'],
-  optionen: [{ id: 'deck', name: 'Thema', std: 'tiere', werte: [...DECKS.map(([id, n, ab]) => [id, n, ab]), ['alles', 'Bunt gemischt', 10]] }, RUNDEN, ZEIT(), { id: 'art', name: 'Steuerung', std: 'kipp', werte: [['kipp', 'Kippen'], ['tipp', 'Nur tippen']] }],
+  optionen: [{ id: 'decks', name: 'Kategorien', mehrfach: true, std: ['tiere', 'essen', 'maerchen', 'machen'], werte: DECKS.map(([id, n, ab, bild, w]) => [id, n, ab, { bild, text: `${w.length} Begriffe` }]) }, RUNDEN, ZEIT(), { id: 'art', name: 'Steuerung', std: 'kipp', werte: [['kipp', 'Kippen'], ['tipp', 'Nur tippen']] }],
   start(c) {
-    const woerter = c.opt.deck === 'alles' ? DECKS.filter((d) => d[2] <= 10).flatMap((d) => d[3]) : DECKS.find((d) => d[0] === c.opt.deck)[3];
+    // Ein Begriff kann in zwei Kategorien stehen, gemischt kommt er trotzdem nur einmal.
+    const decks = DECKS.filter((d) => c.opt.decks.includes(d[0])), woher = new Map(decks.flatMap((d) => d[4].map((w) => [w, `${d[3]} ${d[1]}`])));
     const kipp = c.opt.art === 'kipp';
     // Ist die Drehsperre an, dreht sich das Bild trotzdem so, dass es für die anderen richtig steht.
     c.beiEnde(lausche((k, e) => { if (Math.abs(k) < .6) c.buehne.parentNode.classList.toggle('andersrum', Math.cos(e.beta * Math.PI / 180) * Math.sin(e.gamma * Math.PI / 180) > 0); }));
     return wortspiel(c, {
-      zieh: stapel(`stirn.${c.opt.deck}`, woerter), klasse: 'quer', neigung: kipp ? neigung : null,
+      zieh: stapel('stirn', [...woher.keys()]), zeige: (w) => [decks.length > 1 && el('small.woher', woher.get(w)), el(`b.gross${w.length > 15 && w.includes(' ') ? w.length > 30 ? '.lang.satzlang' : '.lang' : ''}`, w)], klasse: 'quer', neigung: kipp ? neigung : null,
       ansage: kipp ? 'Such dir jemanden für die Stirn. Nach vorn nicken heißt erraten, nach hinten kippen heißt weiter.' : 'Such dir jemanden für die Stirn. Die anderen tippen, ob es stimmt.',
       async vorher() {
         await c.ver((ok) => {
