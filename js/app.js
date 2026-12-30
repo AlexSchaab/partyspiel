@@ -154,8 +154,18 @@ const erlaubt = (w) => !alter || !w[2] || w[2] <= alter;
 /** Zuletzt gewählte Einstellungen, soweit sie zum Alter passen */
 function startOpt(s) {
   const gemerkt = speicher.lies('opt.' + s.id, {}), opt = {};
-  for (const o of optionen(s)) { const frei = o.werte.filter(erlaubt); opt[o.id] = (frei.find((w) => w[0] === gemerkt[o.id]) || frei.find((w) => w[0] === o.std) || frei[0])[0]; }
+  for (const o of optionen(s)) { const frei = o.werte.filter(erlaubt); if (o.mehrfach) { const nur = (l) => frei.map((w) => w[0]).filter((x) => Array.isArray(l) && l.includes(x)); opt[o.id] = [nur(gemerkt[o.id]), nur(o.std), [frei[0][0]]].find((l) => l.length); continue; } opt[o.id] = (frei.find((w) => w[0] === gemerkt[o.id]) || frei.find((w) => w[0] === o.std) || frei[0])[0]; }
   return opt;
+}
+/** Kacheln, von denen mehrere zugleich gelten. „Alle“ lässt Stufen ab 16 aus, die wählt man bewusst dazu. */
+function kacheln(s, o, opt, frisch) {
+  const frei = o.werte.filter(erlaubt), brav = frei.filter((w) => !(w[2] >= 16)).map((w) => w[0]);
+  const gitter = el('div.kacheln'), zahl = el('span'), alle = el('button', { type: 'button', onclick: () => { opt[o.id] = voll() ? [] : [...new Set([...opt[o.id], ...brav])]; ton.plopp(4); mal(); frisch(); } });
+  const voll = () => brav.every((x) => opt[o.id].includes(x));
+  const knoepfe = frei.map(([w, t, ab, { bild, text }], i) => el('button', { type: 'button', onclick: () => { opt[o.id] = opt[o.id].includes(w) ? opt[o.id].filter((x) => x !== w) : [...opt[o.id], w]; ton.plopp(i % 8); mal(); frisch(); } }, el('span.bild', { 'aria-hidden': 'true' }, bild), el('b', t), el('small', text, ab > s.ab && el('i', { 'data-ab': ab }, `ab ${ab}`))));
+  const mal = () => { knoepfe.forEach((k, i) => k.setAttribute('aria-pressed', String(opt[o.id].includes(frei[i][0])))); zahl.textContent = opt[o.id].length ? `${opt[o.id].length} von ${frei.length} gewählt` : 'Wählt mindestens eine'; alle.textContent = voll() ? 'Keine' : 'Alle'; };
+  gitter.append(...knoepfe); mal();
+  return el('section', el('div.kachelkopf', el('h2', o.name), zahl, alle), gitter);
 }
 function baueSpiel(s) {
   const opt = startOpt(s), imMix = mix && mix.liste[mix.i] === s;
@@ -163,15 +173,16 @@ function baueSpiel(s) {
   const frisch = () => {
     ab.replaceChildren(plakette(alterVon(s, opt)));
     const n = mindest(s, opt), fehlt = n - leute.length, zuviel = n && leute.length > s.spieler[1];
-    los.disabled = fehlt > 0 || zuviel;
+    los.disabled = fehlt > 0 || zuviel || optionen(s).some((o) => o.mehrfach && !opt[o.id].length);
     braucht.replaceChildren(...(n ? [el('h2', 'Mitspieler'), el('button.runde', { type: 'button', onclick: () => { ton.tipp(); mitspieler(() => { app.replaceChildren(baueSpiel(s)); }); } }, alsSpieler().map((p) => el('span.kopfchen', figur(p.figur), el('small', p.name))), el('span.plus', leute.length ? 'Ändern' : 'Namen eintragen')), fehlt > 0 ? el('p.fehlt', `Dafür braucht ihr mindestens ${n} Leute${leute.length ? `, es ${fehlt === 1 ? 'fehlt noch eine Person' : `fehlen noch ${fehlt}`}` : ''}.`) : zuviel ? el('p.fehlt', `Hier können höchstens ${s.spieler[1]} mitspielen.`) : ''] : []));
     speicher.setze('opt.' + s.id, opt);
   };
-  const felder = optionen(s).map((o) => { const r = el('div.optionen'); const mal = () => r.replaceChildren(...o.werte.filter(erlaubt).map((w) => el('button', { type: 'button', 'aria-pressed': String(w[0] === opt[o.id]), onclick: () => { opt[o.id] = w[0]; ton.plopp(2); mal(); frisch(); } }, w[1], w[2] > s.ab && el('i', { 'data-ab': w[2] }, `ab ${w[2]}`)))); mal(); return el('section', el('h2', o.name), r); });
+  const felder = optionen(s).filter((o) => !o.mehrfach).map((o) => { const r = el('div.optionen'); const mal = () => r.replaceChildren(...o.werte.filter(erlaubt).map((w) => el('button', { type: 'button', 'aria-pressed': String(w[0] === opt[o.id]), onclick: () => { opt[o.id] = w[0]; ton.plopp(2); mal(); frisch(); } }, w[1], w[2] > s.ab && el('i', { 'data-ab': w[2] }, `ab ${w[2]}`)))); mal(); return el('section', el('h2', o.name), r); });
   frisch();
   const seite = el('div.seite', { stil: { '--f': s.farbe } },
     el('div.held', el('button.rund.zurueck', { type: 'button', 'aria-label': 'Zurück', onclick: () => { ton.tipp(); imMix ? oeffneMix() : start('zurueck', s.id); }, html: ZURUECK }), imMix && el('span.station', `Spiel ${mix.i + 1} von ${mix.liste.length}`), flieg(figur(s.figur)), passe(el('h1.gross', s.name))),
     el('div.fakten', ab, el('span', el('b', leuteText(s)), ' Leute'), el('span', el('b', `${s.dauer}`), ' Minuten')),
+    optionen(s).filter((o) => o.mehrfach).map((o) => kacheln(s, o, opt, frisch)),
     el('ol.regeln', s.regeln.map((r, i) => el('li', { stil: { '--i': i } }, r))), felder, braucht, el('div.fuss', los));
   return seite;
 }

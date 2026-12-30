@@ -16,7 +16,7 @@ const { gruppiere } = await import('../js/spiele/runde.js');
 const { dorfSieger, wurfWert, WUERFE } = await import('../js/spiele/bluff.js');
 const { wellePunkte, zahlAus } = await import('../js/spiele/reden.js');
 const { kippung } = await import('../js/spiele/raten.js');
-const W = await import('../js/inhalt/woerter.js'), B = await import('../js/inhalt/bluff.js'), R = await import('../js/inhalt/reden.js'), U = await import('../js/inhalt/runde.js');
+const W = await import('../js/inhalt/woerter.js'), B = await import('../js/inhalt/bluff.js'), R = await import('../js/inhalt/reden.js'), U = await import('../js/inhalt/runde.js'), { DECKS } = await import('../js/inhalt/stirn.js');
 
 const L = await import('../js/inhalt/lieder.js'), S = await import('../js/stimme.js');
 
@@ -34,7 +34,7 @@ test('jedes Spiel ist vollständig beschrieben', () => {
 test('wer ein Spiel sieht, findet in jeder Einstellung etwas für sein Alter', () => {
   for (const s of SPIELE) for (const o of s.optionen || []) {
     assert.ok(o.werte.some((w) => !w[2] || w[2] <= s.ab), `${s.id}/${o.id}`);
-    assert.ok(o.werte.some((w) => w[0] === o.std), `${s.id}/${o.id}: Standard`);
+    for (const x of [o.std].flat()) assert.ok(o.werte.some((w) => w[0] === x), `${s.id}/${o.id}: Standard`);
   }
 });
 test('freche Stufen heben das Alter an', () => {
@@ -48,11 +48,17 @@ test('für Vierjährige gibt es wenige, für Große viele Spiele', () => {
   assert.ok(SPIELE.length >= 48);
 });
 test('keine Karte doppelt, keine leer', () => {
-  const listen = { ...Object.fromEntries(W.DECKS.map((d) => [d[0], d[3]])), geraeusche: W.GERAEUSCHE, tabu: W.TABU.map((t) => t.wort), emoji: W.EMOJIS.map((e) => e.text), deck: B.DECKWOERTER, orte: B.ORTE.map((o) => o.ort), kunst: B.KUNST, spruch: R.SPRUECHE.map((x) => x[0]), fakt: R.FAKTEN.map((x) => x[0]), schaetzen: R.SCHAETZEN.map((x) => x[0]), silben: R.SILBEN, thema: R.KATEGORIEN, vortraege: U.VORTRAEGE, schmuggel: U.SCHMUGGEL, fallen: U.FALLEN, reime: U.REIME, gedanken: U.GEDANKEN, raetsel: U.RAETSEL.map((x) => x[0]), anfaenge: U.ANFAENGE, pflichtworte: U.PFLICHTWORTE, ecken: U.ECKEN.map((x) => x[0]), rang8: U.RANG[8].map((x) => x[0]), rang16: U.RANG[16].map((x) => x[0]), gefuehle: W.GEFUEHLE, saetze: W.SAETZE };
+  const listen = { ...Object.fromEntries(DECKS.map((d) => [d[0], d[4]])), geraeusche: W.GERAEUSCHE, tabu: W.TABU.map((t) => t.wort), emoji: W.EMOJIS.map((e) => e.text), deck: B.DECKWOERTER, orte: B.ORTE.map((o) => o.ort), kunst: B.KUNST, spruch: R.SPRUECHE.map((x) => x[0]), fakt: R.FAKTEN.map((x) => x[0]), schaetzen: R.SCHAETZEN.map((x) => x[0]), silben: R.SILBEN, thema: R.KATEGORIEN, vortraege: U.VORTRAEGE, schmuggel: U.SCHMUGGEL, fallen: U.FALLEN, reime: U.REIME, gedanken: U.GEDANKEN, raetsel: U.RAETSEL.map((x) => x[0]), anfaenge: U.ANFAENGE, pflichtworte: U.PFLICHTWORTE, ecken: U.ECKEN.map((x) => x[0]), rang8: U.RANG[8].map((x) => x[0]), rang16: U.RANG[16].map((x) => x[0]), gefuehle: W.GEFUEHLE, saetze: W.SAETZE };
   for (const [n, o] of Object.entries({ PANTOMIME: W.PANTOMIME, LIEDER: W.LIEDER, ZEICHNEN: W.ZEICHNEN, WER: R.WER, NIE: R.NIE, LIEBER: R.LIEBER, WAHRHEIT: R.WAHRHEIT, PFLICHT: R.PFLICHT, LUECKEN: R.LUECKEN, KNEIPE: R.KNEIPE, DREI: R.DREI, AUFTRAEGE: U.AUFTRAEGE, LIPPEN: U.LIPPEN })) for (const [k, l] of Object.entries(o)) listen[`${n}.${k}`] = l;
   let summe = 0;
   for (const [n, l] of Object.entries(listen)) { summe += l.length; assert.ok(l.length >= 12, `${n}: nur ${l.length}`); assert.ok(l.every((x) => x.trim()), `${n}: leer`); const d = l.filter((x, i) => l.indexOf(x) !== i); assert.deepEqual(d, [], `${n}: doppelt`); }
   assert.ok(summe > 1500, `${summe}`); console.log(`${summe} Karten`);
+});
+test('Stirnrunzler: viele Kategorien, je mindestens 100 Begriffe, Alter zählt bei Mehrfachauswahl', () => {
+  assert.ok(DECKS.length >= 10); assert.equal(new Set(DECKS.map((d) => d[0])).size, DECKS.length);
+  for (const [id, , ab, bild, w] of DECKS) { assert.ok(w.length >= 100, `${id}: ${w.length}`); assert.ok(ab >= 6 && bild, id); assert.equal(new Set(w.map((x) => x.toLowerCase())).size, w.length, id); assert.ok(w.every((x) => x.length <= 50), id); }
+  const s = SPIELE.find((x) => x.id === 'stirn');
+  assert.equal(alterVon(s, { decks: s.optionen[0].std }), 6); assert.equal(alterVon(s, { decks: ['tiere', 'heiss'] }), 18); assert.equal(alterVon(s, { decks: [] }), 6);
 });
 test('Aufbau der Karten stimmt', () => {
   assert.ok(W.TABU.every((t) => t.tabus.length === 4)); assert.ok(B.ORTE.every((o) => o.rollen.length === 6));

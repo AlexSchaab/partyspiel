@@ -12,5 +12,5 @@ export const GRUPPEN = [['raten', 'Raten'], ['malen', 'Zeichnen'], ['bluff', 'Bl
 export const SPIELE = [karaoke, stirn, maulwurf, bombe, wer, post, experte, duell, ecken, tabu, spion, nie, auftrag, welle, faelscher, rap, luecke, dorf, pantomime, wahrheit, maler, lippen, frage, drei, raetsel, lieber, blind, deckname, kneipe, janein, fakt, summ, einig, maexchen, schaetzen, story, emoji, gefuehl, rang, luege, blitz, wackel, weisheit, laut, finger, koffer, stopp, tiere, farben];
 
 /** Das Alter eines Spiels steigt mit der gewählten Stufe. */
-export const alterVon = (s, opt = {}) => Math.max(s.ab, ...(s.optionen || []).map((o) => o.werte.find((w) => w[0] === opt[o.id])?.[2] || 0));
+export const alterVon = (s, opt = {}) => Math.max(s.ab, ...(s.optionen || []).flatMap((o) => o.werte.filter((w) => [opt[o.id]].flat().includes(w[0])).map((w) => w[2] || 0)));
 export const passtZuAlter = (s, alter) => !alter || s.ab <= alter;

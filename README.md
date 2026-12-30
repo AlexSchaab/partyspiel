@@ -29,6 +29,6 @@ Die App sucht beim Öffnen, beim Zurückkehren und alle 15 Minuten nach einer ne
 - `js/leinwand.js`: Zeichenfläche, `js/kern.js`: Elemente, Speicher, Ton, Konfetti
 - `js/update.js`, `sw.js`, `stempel.mjs`: Offline-Betrieb und Updates
 
-Ein neues Spiel ist ein Objekt mit Beschreibung und einer async-Funktion `start(c)`. Sie läuft von oben nach unten durch und wartet mit `await` auf Antworten. Verlässt jemand das Spiel, bricht `c` jedes Warten ab und räumt auf. Danach in `js/spiele.js` eintragen.
+Ein neues Spiel ist ein Objekt mit Beschreibung und einer async-Funktion `start(c)`. Sie läuft von oben nach unten durch und wartet mit `await` auf Antworten. Verlässt jemand das Spiel, bricht `c` jedes Warten ab und räumt auf. Danach in `js/spiele.js` eintragen. Eine Option mit `mehrfach: true` erscheint als Kacheln, `c.opt` enthält dann eine Liste (siehe Stirnrunzler, Kategorien in `js/inhalt/stirn.js`).
 
 Die Schrift Mona Sans steht unter der SIL Open Font License (`fonts/LICENSE.txt`).
