@@ -230,7 +230,13 @@ function einstellungen() {
   ton.tipp();
   const tonk = knopf('', () => { ton.schalte(); male(); }), male = () => { tonk.textContent = ton.an ? 'Ton ist an' : 'Ton ist aus'; tonk.setAttribute('aria-pressed', ton.an); }; male();
   const such = knopf('Nach neuer Version suchen', async () => { such.disabled = true; such.textContent = 'Suche läuft …'; const r = await updates.suche(); such.textContent = { neu: 'Neue Version wird geladen', aktuell: 'Ihr habt die neueste Version', offline: 'Gerade kein Internet', ohne: 'Hier nicht möglich' }[r]; });
-  dialog('Einstellungen', [tonk, such, installHilfe(), el('p.klein', `Version ${VERSION}, Anzeige ${innerWidth} × ${innerHeight} von ${screen.height}. Trubel sucht beim Öffnen und alle 15 Minuten von selbst nach Neuem und lädt es automatisch.`), el('p.klein', 'Die Altersangaben sind unsere eigene Empfehlung, keine amtliche FSK-Freigabe. Namen und Zeichnungen bleiben auf diesem Gerät.')], [['Schließen', null, 'haupt']]);
+  dialog('Einstellungen', [tonk, knopf('App teilen', teileApp), such, installHilfe(), el('p.klein', `Version ${VERSION}, Anzeige ${innerWidth} × ${innerHeight} von ${screen.height}. Trubel sucht beim Öffnen und alle 15 Minuten von selbst nach Neuem und lädt es automatisch.`), el('p.klein', 'Die Altersangaben sind unsere eigene Empfehlung, keine amtliche FSK-Freigabe. Namen und Zeichnungen bleiben auf diesem Gerät.')], [['Schließen', null, 'haupt']]);
+}
+/** Öffnet das Teilen-Menü des Geräts. Wo es keins gibt, landet der Link in der Zwischenablage. */
+async function teileApp() {
+  const url = new URL('./', location.href).href;
+  if (navigator.share) { try { return await navigator.share({ title: 'Trubel', text: 'Trubel: Partyspiele für alle, auf einem Handy.', url }); } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); melde('Link kopiert. Jetzt einfach verschicken.'); } catch { melde(`Zum Weitersagen: ${url}`, 9000); }
 }
 function installHilfe() {
   if (alsApp()) return null;
